@@ -1164,6 +1164,7 @@ Public Sub TabStrip1_Click()
     Else If TabStrip1.Index = 6 Then ''Routine
 
     Else If TabStrip1.Index = 7 Then  ''cardex
+      hIpCardex.SetFirstFocus()
     Else If TabStrip1.Index = 8 Then  ''Fluids
       hIpInfusion.RefreshTables()
 
@@ -1201,6 +1202,7 @@ Public Sub Form_KeyRelease()
     TabStrip1.Index = 6
   Else If Key.Code = Key.F8 Then
     TabStrip1.Index = 7
+    hIpCardex.SetFirstFocus()
   Else If Key.Code = Key.F9 Then
     TabStrip1.Index = 8
     hIpInfusion.RefreshTables()

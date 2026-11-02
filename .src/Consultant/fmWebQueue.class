@@ -13,12 +13,19 @@ Public Sub Form_Open()
   cmbdisctype.Add("%")
   cmbdepart.List = modGeneral.RegistrationDeptList()
   txtjump.Value = 1
+  dtspecific.Value = Now()
 
   xlst = modSettings.ShowSettingFromFIle("OnlineBooking/CategoryList")
   If xlst Then
     cmbcategory.List = Split(xlst, ";")
   Endif
   cmbcategory.Add("General OPD")
+
+End
+
+Public Sub chkspecific_Click()
+
+  dtspecific.Enabled = chkspecific.Value
 
 End
 
@@ -104,6 +111,9 @@ Public Sub btnadd_Click()
       If btnconsult.Tag Then
         res["fldconsultant"] = btnconsult.Text & ":" & btnconsult.Tag
       Endif
+      If chkspecific.Value = True Then
+        res["fldspecific"] = dtspecific.Value
+      Endif
       res["fldqueue"] = txtquefirst.Value + (txtjump.Value * Row)
       res["fldconsultstart"] = dtconsultime.Value
 
@@ -126,7 +136,7 @@ End
 
 Private Sub ShowGridView()
 
-  $rData = modDatabase.$myConn.Exec("select fldid,flddepartment,fldscheme,fldqueue,fldconsultstart,fldconsultstart from tblwebqueue where fldgroup=&1 and flddepartment=&2 ORDER BY fldconsultstart", cmbcategory.Text, cmbdepart.Text)                                  ''
+  $rData = modDatabase.$myConn.Exec("select fldid,flddepartment,fldscheme,fldqueue,fldconsultstart,fldconsultstart,fldconsultant,fldspecific from tblwebqueue where fldgroup=&1 and flddepartment=&2 ORDER BY fldconsultstart", cmbcategory.Text, cmbdepart.Text)                                  ''
   $aMyFields = New String[]
   modGridView.ReadSmallData(GridView1, $rData, $aMyFields)
   With GridView1
@@ -136,11 +146,15 @@ Private Sub ShowGridView()
     .Columns[3].Width = 50 * modBasic.$AppWidthRatio
     .Columns[4].Width = 100 * modBasic.$AppWidthRatio
     .Columns[5].Width = 1
+    .Columns[6].Width = 100 * modBasic.$AppWidthRatio
+    .Columns[7].Width = 100 * modBasic.$AppWidthRatio
 
     .Columns[1].Text = "Department"
     .Columns[2].Text = "Package"
     .Columns[3].Text = "Queue"
     .Columns[4].Text = "Time"
+    .Columns[6].Text = "Consultant"
+    .Columns[7].Text = "Specific"
   End With
 
 End

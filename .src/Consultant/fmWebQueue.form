@@ -1,7 +1,7 @@
 # Gambas Form File 3.0
 
 { Form Form
-  MoveScaled(0,0,69,64)
+  MoveScaled(0,0,69,67)
   Text = ("Web Queue")
   Resizable = False
   { cmbcategory ComboBox
@@ -15,34 +15,38 @@
     Text = ("Show")
     Picture = Picture["icon:/small/refresh"]
   }
-  { btnconsult ButtonBox
+  { cmbdisctype ComboBox
     MoveScaled(16,9,29,3)
+  }
+  { btnconsult ButtonBox
+    MoveScaled(16,13,29,3)
     Picture = Picture["icon:/small/people"]
     ReadOnly = True
   }
-  { cmbdisctype ComboBox
-    MoveScaled(16,13,29,3)
+  { chkspecific CheckBox
+    MoveScaled(1,17,20,3)
+    Text = ("Specific Date Only")
   }
   { txtquefirst ValueBox
-    MoveScaled(16,17,5,3)
+    MoveScaled(16,21,5,3)
   }
   { txtcount ValueBox
-    MoveScaled(31,17,4,3)
+    MoveScaled(31,21,4,3)
   }
   { txtjump ValueBox
-    MoveScaled(46,17,4,3)
+    MoveScaled(46,21,4,3)
   }
   { dtconsultime DateBox
-    MoveScaled(16,21,14,3)
+    MoveScaled(16,25,14,3)
     Mode = DateChooser.TimeOnly
   }
   { btnadd Button
-    MoveScaled(39,21,12,3)
+    MoveScaled(39,25,12,3)
     Text = ("Add")
     Picture = Picture["icon:/small/add"]
   }
   { btndelete Button
-    MoveScaled(52,21,5,3)
+    MoveScaled(52,25,5,3)
     Picture = Picture["icon:/small/delete"]
   }
   { Label3 Label
@@ -51,12 +55,12 @@
     Text = ("Department")
   }
   { Label6 Label
-    MoveScaled(1,17,14,3)
+    MoveScaled(1,21,14,3)
     Border = Border.Plain
     Text = ("Start Queue")
   }
   { GridView1 GridView
-    MoveScaled(1,25,67,38)
+    MoveScaled(1,29,67,37)
     Mode = Select.Single
     Header = GridView.Both
     AutoResize = False
@@ -67,12 +71,12 @@
     Picture = Picture["icon:/small/html"]
   }
   { Label2 Label
-    MoveScaled(1,21,14,3)
+    MoveScaled(1,25,14,3)
     Border = Border.Plain
     Text = ("Consult Time")
   }
   { Label1 Label
-    MoveScaled(1,13,14,3)
+    MoveScaled(1,9,14,3)
     Border = Border.Plain
     Text = ("Package")
   }
@@ -82,17 +86,17 @@
     Text = ("Category")
   }
   { Label4 Label
-    MoveScaled(24,17,6,3)
+    MoveScaled(24,21,6,3)
     Border = Border.Plain
     Text = ("Count")
   }
   { Label7 Label
-    MoveScaled(39,17,6,3)
+    MoveScaled(39,21,6,3)
     Border = Border.Plain
     Text = ("Jump")
   }
   { Label8 Label
-    MoveScaled(1,9,14,3)
+    MoveScaled(1,13,14,3)
     Border = Border.Plain
     Text = ("Consultant")
   }
@@ -100,5 +104,9 @@
     MoveScaled(42,1,3,3)
     ToolTip = ("Copy Code/PAN")
     Picture = Picture["icon:/small/add"]
+  }
+  { dtspecific DateBox
+    MoveScaled(22,17,23,3)
+    Enabled = False
   }
 }

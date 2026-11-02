@@ -230,6 +230,7 @@ Public Sub OpenBrowser(sPath As String)
   Dim hForm As FmHtmlView
   Dim hFormKit As FmWebKitView
   Dim sTarget As String
+  Dim xhtml As String
 
   If InStr(sPath, "http://") Then
     sTarget = sPath
@@ -239,16 +240,21 @@ Public Sub OpenBrowser(sPath As String)
     sTarget = sPath
   Else
     sTarget = "file://" & sPath
+    xhtml = File.Load(sPath)
   Endif
 
   If modBasic.$ExpoRepoUser = True Then
     If modBasic.$browserFormat = "External" Then                                             ''
       modDevice.DesktopOpenFile(sTarget)
     Else If modBasic.$browserFormat = "RightPanel" Then
-      modGeneralMain.$RightAdView.Url = sTarget
-      modGeneralMain.$RightPanelPathList.Add(sTarget)
-      modGeneralMain.$RightPanelPointer = 0
-      modGeneralMain.$RightAdView.Refresh()
+      If xhtml Then
+        modGeneralMain.$RightAdView.SetHtml(xhtml)
+      Else
+        modGeneralMain.$RightAdView.Url = sTarget
+        modGeneralMain.$RightPanelPathList.Add(sTarget)
+        modGeneralMain.$RightPanelPointer = 0
+      Endif
+      Try modGeneralMain.$RightAdView.Refresh()
     Else
       If modBasic.$WebViewApp = "webkit" Then
         hFormKit = New FmWebKitView(sTarget, False, "", "")
@@ -260,12 +266,23 @@ Public Sub OpenBrowser(sPath As String)
     Endif
 
   Else
-    If modBasic.$WebViewApp = "webkit" Then
-      hFormKit = New FmWebKitView(sTarget, False, "", "")
-      modAppSupport.FindWorSpace(modHelpVariable.$LogInCategory).Add(hFormKit)
+    If modBasic.$browserFormat = "RightPanel" Then
+      If xhtml Then
+        modGeneralMain.$RightAdView.SetHtml(xhtml)
+      Else
+        modGeneralMain.$RightAdView.Url = sTarget
+        modGeneralMain.$RightPanelPathList.Add(sTarget)
+        modGeneralMain.$RightPanelPointer = 0
+      Endif
+      Try modGeneralMain.$RightAdView.Refresh()
     Else
-      hForm = New FmHtmlView(sPath, False, "", "")
-      modAppSupport.FindWorSpace(modHelpVariable.$LogInCategory).Add(hForm)
+      If modBasic.$WebViewApp = "webkit" Then
+        hFormKit = New FmWebKitView(sTarget, False, "", "")
+        modAppSupport.FindWorSpace(modHelpVariable.$LogInCategory).Add(hFormKit)
+      Else
+        hForm = New FmHtmlView(sPath, False, "", "")
+        modAppSupport.FindWorSpace(modHelpVariable.$LogInCategory).Add(hForm)
+      Endif
     Endif
   Endif
 

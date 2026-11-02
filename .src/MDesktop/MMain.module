@@ -32,7 +32,10 @@ Public Sub Main()
   $Ayurveda = "No"
   $WebEntry = False
   If Application.Args.Count = 1 Then
-    Print Base64("بسم الله الرحمن الرحيم")
+    If modSecure.$StartPhrase Then
+      Print modSecure.$StartPhrase
+    Endif
+
     $IsGUIApp = True
     $isdebug = True
     GUIMode()

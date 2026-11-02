@@ -856,70 +856,72 @@ Public Sub mnuenchart_Click()
   Dim xFldList As String[]
   Dim sOrder As String[]
 
-  Dim hUniv As FmAnalyzeSett
+  Dim xallow As Boolean
 
-  hUniv = New FmAnalyzeSett("Univariate", modGridView.GetGridViewColumns(GridView1))
-  hUniv.ShowModal
+  xallow = StatAnalysis("Univariate", modGridView.GetGridViewColumns(GridView1))
+  If xallow = True Then
 
-  xFldList = GetSQLColumns()
-  If MMain.$IsGUIApp = True Then
-    $ProgressBar1 = modAppSupport.FindWorkProgressBar(modHelpVariable.$LogInCategory)
-    $ProgressBar1.Visible = True
-    $ProgressBar1.Value = 0
-  Endif
-  Inc Application.Busy
-  hFile = New CUnivariate
+    xFldList = GetSQLColumns()
+    If MMain.$IsGUIApp = True Then
+      $ProgressBar1 = modAppSupport.FindWorkProgressBar(modHelpVariable.$LogInCategory)
+      $ProgressBar1.Visible = True
+      $ProgressBar1.Value = 0
+    Endif
+    Inc Application.Busy
+    hFile = New CUnivariate
 
-  Column = modCustPatient.GetUnivariateColumn(2)
-  xField = xFldList[Column]
-  If rbsel.Value = True Then
-    If listitem.Rows.Selection.Count Then
+    Column = modCustPatient.GetUnivariateColumn(2)
+    xField = xFldList[Column]
+    If rbsel.Value = True Then
+      If listitem.Rows.Selection.Count Then
+        If cmbtime.Text = "AnyTime" Then
+          res = ExecuteAllTime([xField], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+        Else
+          If cmbproctype.Text = "Delivery" Then
+            res = ExecuteDeliveryTime([xField], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          Else If cmbproctype.Text = "Procedure" Then
+            res = ExecuteProcedureTime([xField], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          Endif
+        Endif
+      Endif
+    Else If rball.Value = True Then
       If cmbtime.Text = "AnyTime" Then
-        res = ExecuteAllTime([xField], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+        res = ExecuteAllTime([xField], "%", modDatabase.$syConn)
       Else
         If cmbproctype.Text = "Delivery" Then
-          res = ExecuteDeliveryTime([xField], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          res = ExecuteDeliveryTime([xField], "%", modDatabase.$syConn)
         Else If cmbproctype.Text = "Procedure" Then
-          res = ExecuteProcedureTime([xField], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          res = ExecuteProcedureTime([xField], "%", modDatabase.$syConn)
         Endif
       Endif
     Endif
-  Else If rball.Value = True Then
-    If cmbtime.Text = "AnyTime" Then
-      res = ExecuteAllTime([xField], "%", modDatabase.$syConn)
-    Else
-      If cmbproctype.Text = "Delivery" Then
-        res = ExecuteDeliveryTime([xField], "%", modDatabase.$syConn)
-      Else If cmbproctype.Text = "Procedure" Then
-        res = ExecuteProcedureTime([xField], "%", modDatabase.$syConn)
-      Endif
+
+    If res.Available Then
+      For Each res
+        xval = GetGridViewValue(Column, res[xField])
+        If xval Then
+          hFile.Add(xval)
+        Endif
+
+        If MMain.$IsGUIApp = True Then
+          $ProgressBar1.Value = (res.Index + 1) / res.Count
+          Wait
+        Endif
+      Next
     Endif
-  Endif
+    Dec Application.Busy
+    If MMain.$IsGUIApp = True Then
+      $ProgressBar1.Visible = False
+    Endif
 
-  If res.Available Then
-    For Each res
-      xval = GetGridViewValue(Column, res[xField])
-      If xval Then
-        hFile.Add(xval)
-      Endif
+    If modSettings.ShowSettingFromFIle("UnivariateAnalysis/DataType") = "Ordinal" Then
+      sOrder = ListOrder("Select Order", hFile.DistinctValues())
+    Endif
+    xx = modPSPP.GetEncChartGridNew(hFile.GetSPSSFile(), sOrder)
+    If xx Then
+      modControlSub.OpenBrowser(xx)
+    Endif
 
-      If MMain.$IsGUIApp = True Then
-        $ProgressBar1.Value = (res.Index + 1) / res.Count
-        Wait
-      Endif
-    Next
-  Endif
-  Dec Application.Busy
-  If MMain.$IsGUIApp = True Then
-    $ProgressBar1.Visible = False
-  Endif
-
-  If modSettings.ShowSettingFromFIle("UnivariateAnalysis/DataType") = "Ordinal" Then
-    sOrder = ListOrder("Select Order", hFile.DistinctValues())
-  Endif
-  xx = modPSPP.GetEncChartGridNew(hFile.GetSPSSFile(), sOrder)
-  If xx Then
-    modControlSub.OpenBrowser(xx)
   Endif
 
 End
@@ -938,80 +940,83 @@ Public Sub mnucrosstab_Click()
   Dim hFile As CBivariate
   Dim xFldList As String[]
   Dim sOrder As String[]
-  Dim hBivar As FmAnalyzeSett
   Dim hPython As FmPythonTerminal
 
-  hBivar = New FmAnalyzeSett("Bivariate", modGridView.GetGridViewColumns(GridView1))
-  hBivar.ShowModal
+  Dim xallow As Boolean
 
-  xFldList = GetSQLColumns()
-  If MMain.$IsGUIApp = True Then
-    $ProgressBar1 = modAppSupport.FindWorkProgressBar(modHelpVariable.$LogInCategory)
-    $ProgressBar1.Visible = True
-    $ProgressBar1.Value = 0
-  Endif
+  xallow = StatAnalysis("Bivariate", modGridView.GetGridViewColumns(GridView1))
+  If xallow = True Then
 
-  Inc Application.Busy
-  hFile = New CBivariate
-  Row = modCustPatient.GetCrossVarRow(2)
-  xFieRow = xFldList[Row]
-  Column = modCustPatient.GetCrossVarColumn(2)
-  xFieColm = xFldList[Column]
+    xFldList = GetSQLColumns()
+    If MMain.$IsGUIApp = True Then
+      $ProgressBar1 = modAppSupport.FindWorkProgressBar(modHelpVariable.$LogInCategory)
+      $ProgressBar1.Visible = True
+      $ProgressBar1.Value = 0
+    Endif
 
-  If rbsel.Value = True Then
-    If listitem.Rows.Selection.Count Then
+    Inc Application.Busy
+    hFile = New CBivariate
+    Row = modCustPatient.GetCrossVarRow(2)
+    xFieRow = xFldList[Row]
+    Column = modCustPatient.GetCrossVarColumn(2)
+    xFieColm = xFldList[Column]
+
+    If rbsel.Value = True Then
+      If listitem.Rows.Selection.Count Then
+        If cmbtime.Text = "AnyTime" Then
+          res = ExecuteAllTime([xFieRow, xFieColm], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+        Else
+          If cmbproctype.Text = "Delivery" Then
+            res = ExecuteDeliveryTime([xFieRow, xFieColm], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          Else If cmbproctype.Text = "Procedure" Then
+            res = ExecuteProcedureTime([xFieRow, xFieColm], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          Endif
+        Endif
+      Endif
+    Else If rball.Value = True Then
       If cmbtime.Text = "AnyTime" Then
-        res = ExecuteAllTime([xFieRow, xFieColm], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+        res = ExecuteAllTime([xFieRow, xFieColm], "%", modDatabase.$syConn)
       Else
         If cmbproctype.Text = "Delivery" Then
-          res = ExecuteDeliveryTime([xFieRow, xFieColm], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          res = ExecuteDeliveryTime([xFieRow, xFieColm], "%", modDatabase.$syConn)
         Else If cmbproctype.Text = "Procedure" Then
-          res = ExecuteProcedureTime([xFieRow, xFieColm], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          res = ExecuteProcedureTime([xFieRow, xFieColm], "%", modDatabase.$syConn)
         Endif
       Endif
     Endif
-  Else If rball.Value = True Then
-    If cmbtime.Text = "AnyTime" Then
-      res = ExecuteAllTime([xFieRow, xFieColm], "%", modDatabase.$syConn)
+
+    If res.Available Then
+      For Each res
+        xval = GetGridViewValue(Row, res[xFieRow])
+        yval = GetGridViewValue(Column, res[xFieColm])
+        If xval And If yval Then
+          hFile.Add([xval, yval])
+        Endif
+
+        If MMain.$IsGUIApp = True Then
+          $ProgressBar1.Value = (res.Index + 1) / res.Count
+          Wait
+        Endif
+      Next
+    Endif
+    Dec Application.Busy
+    If MMain.$IsGUIApp = True Then
+      $ProgressBar1.Visible = False
+    Endif
+
+    If modBasic.$DataAnalysis = "ML" Then
+      hPython = New FmPythonTerminal("Bivariate", [GridView1.Columns[Row].Text, GridView1.Columns[Column].Text], hFile.GetSPSSFile())
+      modWorkSpace.Add(hPython)
     Else
-      If cmbproctype.Text = "Delivery" Then
-        res = ExecuteDeliveryTime([xFieRow, xFieColm], "%", modDatabase.$syConn)
-      Else If cmbproctype.Text = "Procedure" Then
-        res = ExecuteProcedureTime([xFieRow, xFieColm], "%", modDatabase.$syConn)
+      If modCustPatient.$CrossOutcomeType = "Ordinal" Then
+        sOrder = ListOrder("Select Order", hFile.DistinctValues())
+      Endif
+      xx = modPSPP.GetCrossTabStatNew(hFile.GetSPSSFile(), hFile.GetGroups(), sOrder)
+      If xx Then
+        modControlSub.OpenBrowser(xx)
       Endif
     Endif
-  Endif
 
-  If res.Available Then
-    For Each res
-      xval = GetGridViewValue(Row, res[xFieRow])
-      yval = GetGridViewValue(Column, res[xFieColm])
-      If xval And If yval Then
-        hFile.Add([xval, yval])
-      Endif
-
-      If MMain.$IsGUIApp = True Then
-        $ProgressBar1.Value = (res.Index + 1) / res.Count
-        Wait
-      Endif
-    Next
-  Endif
-  Dec Application.Busy
-  If MMain.$IsGUIApp = True Then
-    $ProgressBar1.Visible = False
-  Endif
-
-  If modBasic.$DataAnalysis = "ML" Then
-    hPython = New FmPythonTerminal("Bivariate", [GridView1.Columns[Row].Text, GridView1.Columns[Column].Text], hFile.GetSPSSFile())
-    modWorkSpace.Add(hPython)
-  Else
-    If modCustPatient.$CrossOutcomeType = "Ordinal" Then
-      sOrder = ListOrder("Select Order", hFile.DistinctValues())
-    Endif
-    xx = modPSPP.GetCrossTabStatNew(hFile.GetSPSSFile(), hFile.GetGroups(), sOrder)
-    If xx Then
-      modControlSub.OpenBrowser(xx)
-    Endif
   Endif
 
 End
@@ -1051,120 +1056,122 @@ Public Sub mnuregresion_Click()
   Dim Indep5Data As Variant[]
   Dim xFldList As String[]
 
-  Dim hUniv As FmAnalyzeSett
+  Dim xallow As Boolean
 
-  hUniv = New FmAnalyzeSett("Regression", modGridView.GetGridViewColumns(GridView1))
-  hUniv.ShowModal
+  xallow = StatAnalysis("Regression", modGridView.GetGridViewColumns(GridView1))
+  If xallow = True Then
 
-  xFldList = GetSQLColumns()
-  Inc Application.Busy
-  xFieldList = New String[]
-  DepData = New Variant[]
-  Indep1Data = New Variant[]
-  Indep2Data = New Variant[]
-  Indep3Data = New Variant[]
-  Indep4Data = New Variant[]
-  Indep5Data = New Variant[]
+    xFldList = GetSQLColumns()
+    Inc Application.Busy
+    xFieldList = New String[]
+    DepData = New Variant[]
+    Indep1Data = New Variant[]
+    Indep2Data = New Variant[]
+    Indep3Data = New Variant[]
+    Indep4Data = New Variant[]
+    Indep5Data = New Variant[]
 
-  GetFieldList()
-  DepCol = modCustPatient.GetRegressionDepVal(2)
-  xDepField = xFldList[DepCol]
-  xFieldList.Add(xDepField)
+    GetFieldList()
+    DepCol = modCustPatient.GetRegressionDepVal(2)
+    xDepField = xFldList[DepCol]
+    xFieldList.Add(xDepField)
 
-  If modCustPatient.$RegVar1UseGridVal = "Yes" Or If modCustPatient.$RegVar1Variable Or If modCustPatient.$RegVar1SQLText Then
-    Indep1Col = modCustPatient.GetRegressionVar1Val(2)
-    xIndep1Field = xFldList[Indep1Col]
-    xFieldList.Add(xIndep1Field)
-  Endif
-  If modCustPatient.$RegVar2UseGridVal = "Yes" Or If modCustPatient.$RegVar2Variable Or If modCustPatient.$RegVar2SQLText Then
-    Indep2Col = modCustPatient.GetRegressionVar2Val(2)
-    xIndep2Field = xFldList[Indep2Col]
-    xFieldList.Add(xIndep2Field)
-  Endif
-  If modCustPatient.$RegVar3UseGridVal = "Yes" Or If modCustPatient.$RegVar3Variable Or If modCustPatient.$RegVar3SQLText Then
-    Indep3Col = modCustPatient.GetRegressionVar3Val(2)
-    xIndep3Field = xFldList[Indep3Col]
-    xFieldList.Add(xIndep3Field)
-  Endif
-  If modCustPatient.$RegVar4UseGridVal = "Yes" Or If modCustPatient.$RegVar4Variable Or If modCustPatient.$RegVar4SQLText Then
-    Indep4Col = modCustPatient.GetRegressionVar4Val(2)
-    xIndep4Field = xFldList[Indep4Col]
-    xFieldList.Add(xIndep4Field)
-  Endif
-  If modCustPatient.$RegVar5UseGridVal = "Yes" Or If modCustPatient.$RegVar5Variable Or If modCustPatient.$RegVar5SQLText Then
-    Indep5Col = modCustPatient.GetRegressionVar5Val(2)
-    xIndep5Field = xFldList[Indep5Col]
-    xFieldList.Add(xIndep5Field)
-  Endif
+    If modCustPatient.$RegVar1UseGridVal = "Yes" Or If modCustPatient.$RegVar1Variable Or If modCustPatient.$RegVar1SQLText Then
+      Indep1Col = modCustPatient.GetRegressionVar1Val(2)
+      xIndep1Field = xFldList[Indep1Col]
+      xFieldList.Add(xIndep1Field)
+    Endif
+    If modCustPatient.$RegVar2UseGridVal = "Yes" Or If modCustPatient.$RegVar2Variable Or If modCustPatient.$RegVar2SQLText Then
+      Indep2Col = modCustPatient.GetRegressionVar2Val(2)
+      xIndep2Field = xFldList[Indep2Col]
+      xFieldList.Add(xIndep2Field)
+    Endif
+    If modCustPatient.$RegVar3UseGridVal = "Yes" Or If modCustPatient.$RegVar3Variable Or If modCustPatient.$RegVar3SQLText Then
+      Indep3Col = modCustPatient.GetRegressionVar3Val(2)
+      xIndep3Field = xFldList[Indep3Col]
+      xFieldList.Add(xIndep3Field)
+    Endif
+    If modCustPatient.$RegVar4UseGridVal = "Yes" Or If modCustPatient.$RegVar4Variable Or If modCustPatient.$RegVar4SQLText Then
+      Indep4Col = modCustPatient.GetRegressionVar4Val(2)
+      xIndep4Field = xFldList[Indep4Col]
+      xFieldList.Add(xIndep4Field)
+    Endif
+    If modCustPatient.$RegVar5UseGridVal = "Yes" Or If modCustPatient.$RegVar5Variable Or If modCustPatient.$RegVar5SQLText Then
+      Indep5Col = modCustPatient.GetRegressionVar5Val(2)
+      xIndep5Field = xFldList[Indep5Col]
+      xFieldList.Add(xIndep5Field)
+    Endif
 
-  If rbsel.Value = True Then
-    If listitem.Rows.Selection.Count Then
+    If rbsel.Value = True Then
+      If listitem.Rows.Selection.Count Then
+        If cmbtime.Text = "AnyTime" Then
+          res = ExecuteAllTime(xFieldList, listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+        Else
+          If cmbproctype.Text = "Delivery" Then
+            res = ExecuteDeliveryTime(xFieldList, listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          Else If cmbproctype.Text = "Procedure" Then
+            res = ExecuteProcedureTime(xFieldList, listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          Endif
+        Endif
+      Endif
+    Else If rball.Value = True Then
       If cmbtime.Text = "AnyTime" Then
-        res = ExecuteAllTime(xFieldList, listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+        res = ExecuteAllTime(xFieldList, "%", modDatabase.$syConn)
       Else
         If cmbproctype.Text = "Delivery" Then
-          res = ExecuteDeliveryTime(xFieldList, listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          res = ExecuteDeliveryTime(xFieldList, "%", modDatabase.$syConn)
         Else If cmbproctype.Text = "Procedure" Then
-          res = ExecuteProcedureTime(xFieldList, listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          res = ExecuteProcedureTime(xFieldList, "%", modDatabase.$syConn)
         Endif
       Endif
     Endif
-  Else If rball.Value = True Then
-    If cmbtime.Text = "AnyTime" Then
-      res = ExecuteAllTime(xFieldList, "%", modDatabase.$syConn)
-    Else
-      If cmbproctype.Text = "Delivery" Then
-        res = ExecuteDeliveryTime(xFieldList, "%", modDatabase.$syConn)
-      Else If cmbproctype.Text = "Procedure" Then
-        res = ExecuteProcedureTime(xFieldList, "%", modDatabase.$syConn)
-      Endif
+
+    If res.Available Then
+      For Each res
+        Depvalue = GetGridViewValue(DepCol, res[xDepField])
+        If xIndep1Field Then
+          Indep1Val = GetGridViewValue(Indep1Col, res[xIndep1Field])
+        Else
+          Indep1Val = "__"
+        Endif
+        If xIndep2Field Then
+          Indep2Val = GetGridViewValue(Indep2Col, res[xIndep2Field])
+        Else
+          Indep2Val = "__"
+        Endif
+        If xIndep3Field Then
+          Indep3Val = GetGridViewValue(Indep3Col, res[xIndep3Field])
+        Else
+          Indep3Val = "__"
+        Endif
+        If xIndep4Field Then
+          Indep4Val = GetGridViewValue(Indep4Col, res[xIndep4Field])
+        Else
+          Indep4Val = "__"
+        Endif
+        If xIndep5Field Then
+          Indep5Val = GetGridViewValue(Indep5Col, res[xIndep5Field])
+        Else
+          Indep5Val = "__"
+        Endif
+
+        If Depvalue And If Indep1Val And If Indep2Val And If Indep3Val And If Indep4Val And If Indep5Val Then
+          modCustPatient.AddFormatRegressionDepToList(DepData, Depvalue)
+          modCustPatient.AddFormatRegressionVar1ToList(Indep1Data, Indep1Val)
+          modCustPatient.AddFormatRegressionVar2ToList(Indep2Data, Indep2Val)
+          modCustPatient.AddFormatRegressionVar3ToList(Indep3Data, Indep3Val)
+          modCustPatient.AddFormatRegressionVar4ToList(Indep4Data, Indep4Val)
+          modCustPatient.AddFormatRegressionVar5ToList(Indep5Data, Indep5Val)
+        Endif
+      Next
     Endif
-  Endif
+    Dec Application.Busy
 
-  If res.Available Then
-    For Each res
-      Depvalue = GetGridViewValue(DepCol, res[xDepField])
-      If xIndep1Field Then
-        Indep1Val = GetGridViewValue(Indep1Col, res[xIndep1Field])
-      Else
-        Indep1Val = "__"
-      Endif
-      If xIndep2Field Then
-        Indep2Val = GetGridViewValue(Indep2Col, res[xIndep2Field])
-      Else
-        Indep2Val = "__"
-      Endif
-      If xIndep3Field Then
-        Indep3Val = GetGridViewValue(Indep3Col, res[xIndep3Field])
-      Else
-        Indep3Val = "__"
-      Endif
-      If xIndep4Field Then
-        Indep4Val = GetGridViewValue(Indep4Col, res[xIndep4Field])
-      Else
-        Indep4Val = "__"
-      Endif
-      If xIndep5Field Then
-        Indep5Val = GetGridViewValue(Indep5Col, res[xIndep5Field])
-      Else
-        Indep5Val = "__"
-      Endif
+    xx = modPSPP.RegressionChartGridNew(DepData, Indep1Data, Indep2Data, Indep3Data, Indep4Data, Indep5Data)
+    If xx Then
+      modControlSub.OpenBrowser(xx)
+    Endif
 
-      If Depvalue And If Indep1Val And If Indep2Val And If Indep3Val And If Indep4Val And If Indep5Val Then
-        modCustPatient.AddFormatRegressionDepToList(DepData, Depvalue)
-        modCustPatient.AddFormatRegressionVar1ToList(Indep1Data, Indep1Val)
-        modCustPatient.AddFormatRegressionVar2ToList(Indep2Data, Indep2Val)
-        modCustPatient.AddFormatRegressionVar3ToList(Indep3Data, Indep3Val)
-        modCustPatient.AddFormatRegressionVar4ToList(Indep4Data, Indep4Val)
-        modCustPatient.AddFormatRegressionVar5ToList(Indep5Data, Indep5Val)
-      Endif
-    Next
-  Endif
-  Dec Application.Busy
-
-  xx = modPSPP.RegressionChartGridNew(DepData, Indep1Data, Indep2Data, Indep3Data, Indep4Data, Indep5Data)
-  If xx Then
-    modControlSub.OpenBrowser(xx)
   Endif
 
 End
@@ -1183,94 +1190,18 @@ Public Sub mnutimeseries_Click()
   Dim yData As Variant[]
   Dim xFldList As String[]
 
-  Dim hUniv As FmAnalyzeSett
+  Dim xallow As Boolean
 
-  hUniv = New FmAnalyzeSett("Time-Series", modGridView.GetGridViewColumns(GridView1))
-  hUniv.ShowModal
+  xallow = StatAnalysis("Time-Series", modGridView.GetGridViewColumns(GridView1))
+  If xallow = True Then
 
-  xFldList = GetSQLColumns()
-  Inc Application.Busy
-  xData = New Variant[]
-  yData = New Variant[]
-  Row = modCustPatient.GetTimeVarRow(2)
-  xFieRow = xFldList[Row]
-  Column = modCustPatient.GetTimeVarColumn(2)
-  xFieColm = xFldList[Column]
-
-  If rbsel.Value = True Then
-    If listitem.Rows.Selection.Count Then
-      If cmbtime.Text = "AnyTime" Then
-        res = ExecuteAllTime([xFieRow, xFieColm], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
-      Else
-        If cmbproctype.Text = "Delivery" Then
-          res = ExecuteDeliveryTime([xFieRow, xFieColm], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
-        Else If cmbproctype.Text = "Procedure" Then
-          res = ExecuteProcedureTime([xFieRow, xFieColm], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
-        Endif
-      Endif
-    Endif
-  Else If rball.Value = True Then
-    If cmbtime.Text = "AnyTime" Then
-      res = ExecuteAllTime([xFieRow, xFieColm], "%", modDatabase.$syConn)
-    Else
-      If cmbproctype.Text = "Delivery" Then
-        res = ExecuteDeliveryTime([xFieRow, xFieColm], "%", modDatabase.$syConn)
-      Else If cmbproctype.Text = "Procedure" Then
-        res = ExecuteProcedureTime([xFieRow, xFieColm], "%", modDatabase.$syConn)
-      Endif
-    Endif
-  Endif
-
-  If res.Available Then
-    For Each res
-      xval = GetGridViewValue(Row, res[xFieRow])
-      yval = GetGridViewValue(Column, res[xFieColm])
-      If xval And If yval Then
-        modCustPatient.AddFormatTimeVarRowToList(xData, xval)
-        modCustPatient.AddFormatTimeVarColumnToList(yData, yval)
-      Endif
-    Next
-  Endif
-  Dec Application.Busy
-
-  xx = modPSPP.GetTimeChartGrid(xData, yData)
-  If xx Then
-    modControlSub.OpenBrowser(xx)
-  Endif
-
-End
-
-Public Sub mnucrotab_Click()
-
-  Dim Row As Integer
-  Dim Column As Integer
-  Dim xFieRow As String
-  Dim xFieColm As String
-  Dim res As Result
-  Dim xval As Variant
-  Dim yval As Variant
-
-  Dim hForm As FmGridCrossTab
-  Dim xForm As CCrossTab
-  Dim xFldList As String[]
-  Dim hGdChr As FmAnalyzeSett
-
-  hGdChr = New FmAnalyzeSett("GridCrossTab", modGridView.GetGridViewColumns(GridView1))
-  hGdChr.ShowModal
-
-  xFldList = GetSQLColumns()
-  If MMain.$IsGUIApp = True Then
-    $ProgressBar1 = modAppSupport.FindWorkProgressBar(modHelpVariable.$LogInCategory)
-    $ProgressBar1.Visible = True
-    $ProgressBar1.Value = 0
-  Endif
-
-  If modCustPatient.$TabRowColumn And If modCustPatient.$TabFieldColumn Then
-    xForm = New CCrossTab
+    xFldList = GetSQLColumns()
     Inc Application.Busy
-    Row = CInt(modCustPatient.$TabRowColumn) - 1
+    xData = New Variant[]
+    yData = New Variant[]
+    Row = modCustPatient.GetTimeVarRow(2)
     xFieRow = xFldList[Row]
-    Column = CInt(modCustPatient.$TabFieldColumn) - 1
+    Column = modCustPatient.GetTimeVarColumn(2)
     xFieColm = xFldList[Column]
 
     If rbsel.Value = True Then
@@ -1302,24 +1233,104 @@ Public Sub mnucrotab_Click()
         xval = GetGridViewValue(Row, res[xFieRow])
         yval = GetGridViewValue(Column, res[xFieColm])
         If xval And If yval Then
-          xForm.Add([xval, yval])
-        Endif
-
-        If MMain.$IsGUIApp = True Then
-          $ProgressBar1.Value = (res.Index + 1) / res.Count
-          Wait
+          modCustPatient.AddFormatTimeVarRowToList(xData, xval)
+          modCustPatient.AddFormatTimeVarColumnToList(yData, yval)
         Endif
       Next
     Endif
     Dec Application.Busy
 
-    hForm = New FmGridCrossTab(GridView1.Columns[Row].Text, xForm.GetSPSSFile())
-    hForm.ShowModal
-    modExternal.$ExecValueColl.Clear()
+    xx = modPSPP.GetTimeChartGrid(xData, yData)
+    If xx Then
+      modControlSub.OpenBrowser(xx)
+    Endif
+
   Endif
 
-  If MMain.$IsGUIApp = True Then
-    $ProgressBar1.Visible = False
+End
+
+Public Sub mnucrotab_Click()
+
+  Dim Row As Integer
+  Dim Column As Integer
+  Dim xFieRow As String
+  Dim xFieColm As String
+  Dim res As Result
+  Dim xval As Variant
+  Dim yval As Variant
+
+  Dim hForm As FmGridCrossTab
+  Dim xForm As CCrossTab
+  Dim xFldList As String[]
+  Dim xallow As Boolean
+
+  xallow = StatAnalysis("GridCrossTab", modGridView.GetGridViewColumns(GridView1))
+  If xallow = True Then
+
+    xFldList = GetSQLColumns()
+    If MMain.$IsGUIApp = True Then
+      $ProgressBar1 = modAppSupport.FindWorkProgressBar(modHelpVariable.$LogInCategory)
+      $ProgressBar1.Visible = True
+      $ProgressBar1.Value = 0
+    Endif
+
+    If modCustPatient.$TabRowColumn And If modCustPatient.$TabFieldColumn Then
+      xForm = New CCrossTab
+      Inc Application.Busy
+      Row = CInt(modCustPatient.$TabRowColumn) - 1
+      xFieRow = xFldList[Row]
+      Column = CInt(modCustPatient.$TabFieldColumn) - 1
+      xFieColm = xFldList[Column]
+
+      If rbsel.Value = True Then
+        If listitem.Rows.Selection.Count Then
+          If cmbtime.Text = "AnyTime" Then
+            res = ExecuteAllTime([xFieRow, xFieColm], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          Else
+            If cmbproctype.Text = "Delivery" Then
+              res = ExecuteDeliveryTime([xFieRow, xFieColm], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+            Else If cmbproctype.Text = "Procedure" Then
+              res = ExecuteProcedureTime([xFieRow, xFieColm], listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+            Endif
+          Endif
+        Endif
+      Else If rball.Value = True Then
+        If cmbtime.Text = "AnyTime" Then
+          res = ExecuteAllTime([xFieRow, xFieColm], "%", modDatabase.$syConn)
+        Else
+          If cmbproctype.Text = "Delivery" Then
+            res = ExecuteDeliveryTime([xFieRow, xFieColm], "%", modDatabase.$syConn)
+          Else If cmbproctype.Text = "Procedure" Then
+            res = ExecuteProcedureTime([xFieRow, xFieColm], "%", modDatabase.$syConn)
+          Endif
+        Endif
+      Endif
+
+      If res.Available Then
+        For Each res
+          xval = GetGridViewValue(Row, res[xFieRow])
+          yval = GetGridViewValue(Column, res[xFieColm])
+          If xval And If yval Then
+            xForm.Add([xval, yval])
+          Endif
+
+          If MMain.$IsGUIApp = True Then
+            $ProgressBar1.Value = (res.Index + 1) / res.Count
+            Wait
+          Endif
+        Next
+      Endif
+      Dec Application.Busy
+
+      hForm = New FmGridCrossTab(GridView1.Columns[Row].Text, xForm.GetSPSSFile())
+      hForm.ShowModal
+      modExternal.$ExecValueColl.Clear()
+    Endif
+
+    If MMain.$IsGUIApp = True Then
+      $ProgressBar1.Visible = False
+    Endif
+
   Endif
 
 End
@@ -1343,82 +1354,84 @@ Public Sub mnugridsummary_Click()
   Dim xPath As String
   Dim xFldList As String[]
 
-  Dim hGdSum As FmAnalyzeSett
+  Dim xallow As Boolean
 
-  hGdSum = New FmAnalyzeSett("GridSummary", modGridView.GetGridViewColumns(GridView1))
-  hGdSum.ShowModal
+  xallow = StatAnalysis("GridSummary", modGridView.GetGridViewColumns(GridView1))
+  If xallow = True Then
 
-  xFldList = GetSQLColumns()
-  Inc Application.Busy
-  xFieldList = New String[]
-  If modCustPatient.$SumChapterColumn Then
-    ChapCol = xFldList[modCustPatient.$SumChapterColumn - 1]
-    xFieldList.Add(ChapCol)
-  Endif
-  GropCol = xFldList[modCustPatient.$SumGroupColumn - 1]
-  valCol = xFldList[modCustPatient.$SumValueColumn - 1]
-  xFieldList.Add(GropCol)
-  xFieldList.Add(valCol)
+    xFldList = GetSQLColumns()
+    Inc Application.Busy
+    xFieldList = New String[]
+    If modCustPatient.$SumChapterColumn Then
+      ChapCol = xFldList[modCustPatient.$SumChapterColumn - 1]
+      xFieldList.Add(ChapCol)
+    Endif
+    GropCol = xFldList[modCustPatient.$SumGroupColumn - 1]
+    valCol = xFldList[modCustPatient.$SumValueColumn - 1]
+    xFieldList.Add(GropCol)
+    xFieldList.Add(valCol)
 
-  xChapList = New String[]
-  xGropList = New String[]
-  xFinList = New Variant[]
-  If rbsel.Value = True Then
-    If listitem.Rows.Selection.Count Then
+    xChapList = New String[]
+    xGropList = New String[]
+    xFinList = New Variant[]
+    If rbsel.Value = True Then
+      If listitem.Rows.Selection.Count Then
+        If cmbtime.Text = "AnyTime" Then
+          res = ExecuteAllTime(xFieldList, listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+        Else
+          If cmbproctype.Text = "Delivery" Then
+            res = ExecuteDeliveryTime(xFieldList, listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          Else If cmbproctype.Text = "Procedure" Then
+            res = ExecuteProcedureTime(xFieldList, listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          Endif
+        Endif
+      Endif
+    Else If rball.Value = True Then
       If cmbtime.Text = "AnyTime" Then
-        res = ExecuteAllTime(xFieldList, listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+        res = ExecuteAllTime(xFieldList, "%", modDatabase.$syConn)
       Else
         If cmbproctype.Text = "Delivery" Then
-          res = ExecuteDeliveryTime(xFieldList, listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          res = ExecuteDeliveryTime(xFieldList, "%", modDatabase.$syConn)
         Else If cmbproctype.Text = "Procedure" Then
-          res = ExecuteProcedureTime(xFieldList, listitem[listitem.Row, 0].Text, modDatabase.$syConn)
+          res = ExecuteProcedureTime(xFieldList, "%", modDatabase.$syConn)
         Endif
       Endif
     Endif
-  Else If rball.Value = True Then
-    If cmbtime.Text = "AnyTime" Then
-      res = ExecuteAllTime(xFieldList, "%", modDatabase.$syConn)
-    Else
-      If cmbproctype.Text = "Delivery" Then
-        res = ExecuteDeliveryTime(xFieldList, "%", modDatabase.$syConn)
-      Else If cmbproctype.Text = "Procedure" Then
-        res = ExecuteProcedureTime(xFieldList, "%", modDatabase.$syConn)
-      Endif
-    Endif
-  Endif
 
-  If res.Available Then
-    For Each res
-      xrowVar = New Variant[]
+    If res.Available Then
+      For Each res
+        xrowVar = New Variant[]
+        If modCustPatient.$SumChapterColumn Then
+          xchapval = GetGridViewValue(modCustPatient.$SumChapterColumn - 1, res[ChapCol])
+          xrowVar.Add(xchapval)
+          xChapList.Add(xchapval)
+        Endif
+        xgroup = GetGridViewValue(modCustPatient.$SumGroupColumn - 1, res[GropCol])
+        xrowVar.Add(xgroup)
+        xGropList.Add(xgroup)
+
+        xrowVar.Add(GetGridViewValue(modCustPatient.$SumValueColumn - 1, res[valCol]))
+        xFinList.Add(xrowVar)
+      Next
+    Endif
+    Dec Application.Busy
+
+    xx = "Date: " & modReportVar.GetDateTimeReport(dtfir.Value, gb.MediumDate) & " To " & modReportVar.GetDateTimeReport(dtlast.Value, gb.MediumDate)
+    If modCustPatient.$SumGroupColumn And If modCustPatient.$SumValueColumn Then
       If modCustPatient.$SumChapterColumn Then
-        xchapval = GetGridViewValue(modCustPatient.$SumChapterColumn - 1, res[ChapCol])
-        xrowVar.Add(xchapval)
-        xChapList.Add(xchapval)
-      Endif
-      xgroup = GetGridViewValue(modCustPatient.$SumGroupColumn - 1, res[GropCol])
-      xrowVar.Add(xgroup)
-      xGropList.Add(xgroup)
-
-      xrowVar.Add(GetGridViewValue(modCustPatient.$SumValueColumn - 1, res[valCol]))
-      xFinList.Add(xrowVar)
-    Next
-  Endif
-  Dec Application.Busy
-
-  xx = "Date: " & modReportVar.GetDateTimeReport(dtfir.Value, gb.MediumDate) & " To " & modReportVar.GetDateTimeReport(dtlast.Value, gb.MediumDate)
-  If modCustPatient.$SumGroupColumn And If modCustPatient.$SumValueColumn Then
-    If modCustPatient.$SumChapterColumn Then
-      If modCustPatient.$SummaryType = "Summation(Table)" Then
-        xPath = modCHTMLReport.SummaryGridChapterTableReport("Report Summary", xx, modString.GetDistinctStringArray(xChapList), modString.GetDistinctStringArray(xGropList), xFinList)
-      Else If modCustPatient.$SummaryType = "Count(Table)" Then
-        xPath = modCHTMLReport.SummaryGridChapCountTableReport("Report Summary", xx, modString.GetDistinctStringArray(xChapList), modString.GetDistinctStringArray(xGropList), xFinList)
+        If modCustPatient.$SummaryType = "Summation(Table)" Then
+          xPath = modCHTMLReport.SummaryGridChapterTableReport("Report Summary", xx, modString.GetDistinctStringArray(xChapList), modString.GetDistinctStringArray(xGropList), xFinList)
+        Else If modCustPatient.$SummaryType = "Count(Table)" Then
+          xPath = modCHTMLReport.SummaryGridChapCountTableReport("Report Summary", xx, modString.GetDistinctStringArray(xChapList), modString.GetDistinctStringArray(xGropList), xFinList)
+        Else
+          xPath = modCHTMLReport.SummaryGridChapterReport("Report Summary", xx, modString.GetDistinctStringArray(xChapList), modString.GetDistinctStringArray(xGropList), xFinList)
+        Endif
       Else
-        xPath = modCHTMLReport.SummaryGridChapterReport("Report Summary", xx, modString.GetDistinctStringArray(xChapList), modString.GetDistinctStringArray(xGropList), xFinList)
+        xPath = modCHTMLReport.SummaryGridReport("Report Summary", xx, modString.GetDistinctStringArray(xGropList), xFinList)
       Endif
-    Else
-      xPath = modCHTMLReport.SummaryGridReport("Report Summary", xx, modString.GetDistinctStringArray(xGropList), xFinList)
+      modControlSub.DisplayReportExport(xPath)
     Endif
-    modControlSub.DisplayReportExport(xPath)
+
   Endif
 
 End

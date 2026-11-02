@@ -5287,6 +5287,39 @@ Public Sub mnuclearmed_Click()
 
 End
 
+Public Sub mnuoutphmlst_Click()
+
+  SentOuterPharmacyList()
+
+End
+
+Private Sub SentOuterPharmacyList()
+
+  Dim rsx As Result
+  Dim hForm As FRequest
+
+  rsx = modDatabase.$myConn.Exec("select fldid,fldtime,fldroute,flditem,flddose,fldfreq,flddays,fldqtydisp,flduserid,fldtime from tblpatoutdosing where fldencounterval=&1 and fldcomp=&2", Trim(txtencid.Text), modBasic.$compID)
+  hForm = New FRequest(rsx, ("Sent Out Pharmacy Items"), "Pharmacy:Unavailable", False)
+  hForm.ShowModal
+
+End
+
+Public Sub mnurevsendout_Click()
+
+  Dim sOutstr As String
+  Dim idx As Long
+  Dim xhash As String
+
+  sOutstr = RemoteRequest("Sent Out Items", Trim(txtencid.Text))
+  If sOutstr Then
+    idx = CLong(Split(sOutstr, "|")[0])
+    xhash = Split(sOutstr, "|")[1]
+    ReverseSentOutPharmacy(idx, xhash)
+    FillDosingGrid()
+  Endif
+
+End
+
 ''========================= Pharmacy Save =============================
 Private Function GetHICapGo(sFixCode As String, sFixItem As String, sQty As Float, sDiscType As String) As Boolean
 
@@ -5313,6 +5346,30 @@ Private Function GetHICapGo(sFixCode As String, sFixItem As String, sQty As Floa
 
 End
 
+Private Sub ReverseSentOutPharmacy(idx As Long, xHash As String)
+
+  Dim res As Result
+
+  modDatabase.$myConn.Begin
+  res = modDatabase.$myConn.Edit("tblpatdosing", "fldencounterval=&1 and fldid=&2 and fldextrarow=&3 and fldsave_order=&4 and fldcurval=&5 and fldlevel=&6", Trim(txtencid.Text), idx, xHash, True, "Continue", "Dispensed")
+  If res.Available Then
+    res["fldsave_order"] = False
+    res["flduserid"] = ""
+    res["fldtime"] = ""
+    res["fldcomp"] = ""
+    res["fldendtime"] = ""
+    res["fldlevel"] = "Requested"
+    res["fldextrarow"] = ""
+    res["xyz"] = False
+    res.Update
+    modDatabase.$myConn.Delete("tblpatoutdosing", "fldencounterval=&1 and fldparent=&2 and fldreference=&3", Trim(txtencid.Text), idx, xHash)
+    modDatabase.$myConn.Commit
+  Else
+    modDatabase.$myConn.Rollback
+  Endif
+
+End
+
 Private Sub SendOuterPharmacy(xcomp As String)
 
   Dim Row As Integer
@@ -5331,7 +5388,9 @@ Private Sub SendOuterPharmacy(xcomp As String)
       If res.Available = True Then
         res1 = modDatabase.$myConn.Create("tblpatoutdosing")
         For Each hField In res1.Fields
-          If hField.Name = "fldreference" Then
+          If hField.Name = "fldparent" Then
+            res1["fldparent"] = res["fldid"]
+          Else If hField.Name = "fldreference" Then
             res1["fldreference"] = xhash
           Else If hField.Name = "fldsave" Then
             res1["fldsave"] = False

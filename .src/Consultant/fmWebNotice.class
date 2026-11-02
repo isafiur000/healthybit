@@ -6,8 +6,9 @@ Public Sub Form_Open()
 
   modGeneralMain.ArrangeFormCentre(Me)
   cmbdisctype.List = modControlSub.GetDirectFillresult(modDatabase.$myConn.Exec("select fldtype from tbldiscount where fldonline=&1", "Enable"))
-  cmbdisctype.Add("%")
+  cmbdisctype.Add("All")
   cmbdepart.List = modGeneral.RegistrationDeptList()
+  cmbdepart.Add("All")
 
   xlst = modSettings.ShowSettingFromFIle("OnlineBooking/CategoryList")
   If xlst Then

@@ -2,11 +2,14 @@
 
 Private $sType As String
 Private $sColm As String[]
+Private $sValue As Boolean
 
-Public Sub _new(sType As String, sColm As String[])
+Public Sub Run(sType As String, sColm As String[]) As Boolean
 
   $sType = sType
   $sColm = sColm
+
+  If Me.ShowModal() Then Return $sValue
 
 End
 
@@ -58,6 +61,7 @@ End
 
 Public Sub Button1_Click()
 
-  Me.Close
+  $sValue = True
+  Me.Close(True)
 
 End

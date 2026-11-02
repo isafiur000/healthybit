@@ -183,8 +183,8 @@ Public Sub Form_KeyRelease()
       If modGlobalSetting.ShowSettingFromDB("GeneralSettings/OnlineAccess_ClinicForm") = "Yes" Then
         sOutstr = RemoteRequest("Clinic")
         If sOutstr Then
-          txtencid.Text = Split(sOutstr, "@")[0]
-          $PatientComp = Split(sOutstr, "@")[1]
+          txtencid.Text = Split(sOutstr, "|")[0]
+          $PatientComp = Split(sOutstr, "|")[1]
         Endif
       Endif
     Endif
@@ -786,8 +786,8 @@ Public Sub mnuwaitconsult_Click()
   If modGlobalSetting.ShowSettingFromDB("GeneralSettings/OnlineAccess_ClinicForm") = "Yes" Then
     sOutstr = RemoteRequest("Clinic")
     If sOutstr Then
-      txtencid.Text = Split(sOutstr, "@")[0]
-      $PatientComp = Split(sOutstr, "@")[1]
+      txtencid.Text = Split(sOutstr, "|")[0]
+      $PatientComp = Split(sOutstr, "|")[1]
     Endif
   Endif
 
@@ -1029,6 +1029,7 @@ Public Sub TabPanel1_Click()
     SHowOutputFluid()
   Else If TabPanel1.Index = 8 Then
   Else If TabPanel1.Index = 9 Then
+    hIpCardex.SetFirstFocus()
   Else If TabPanel1.Index = 10 Then
   Else If TabPanel1.Index = 11 Then
   Else If TabPanel1.Index = 12 Then

@@ -256,8 +256,8 @@ Public Sub Form_KeyRelease()
       If modGlobalSetting.ShowSettingFromDB("GeneralSettings/OnlineAccess_ClinicForm") = "Yes" Then
         sOutstr = RemoteRequest("Clinic")
         If sOutstr Then
-          txtencid.Text = Split(sOutstr, "@")[0]
-          $PatientComp = Split(sOutstr, "@")[1]
+          txtencid.Text = Split(sOutstr, "|")[0]
+          $PatientComp = Split(sOutstr, "|")[1]
         Endif
       Endif
     Endif
@@ -1106,8 +1106,8 @@ Public Sub mnuwaitconsult_Click()
   If modGlobalSetting.ShowSettingFromDB("GeneralSettings/OnlineAccess_ClinicForm") = "Yes" Then
     sOutstr = RemoteRequest("Clinic")
     If sOutstr Then
-      txtencid.Text = Split(sOutstr, "@")[0]
-      $PatientComp = Split(sOutstr, "@")[1]
+      txtencid.Text = Split(sOutstr, "|")[0]
+      $PatientComp = Split(sOutstr, "|")[1]
     Endif
   Endif
 

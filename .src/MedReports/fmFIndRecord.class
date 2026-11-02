@@ -788,51 +788,53 @@ Public Sub mnuenchart_Click()
   Dim xFldList As String[]
   Dim sOrder As String[]
 
-  Dim hUniv As FmAnalyzeSett
+  Dim xallow As Boolean
 
-  hUniv = New FmAnalyzeSett("Univariate", modGridView.GetGridViewColumns(GridView1))
-  hUniv.ShowModal
+  xallow = StatAnalysis("Univariate", modGridView.GetGridViewColumns(GridView1))
+  If xallow = True Then
 
-  xcol = InputValue("Encounter Column (if present) is ", "Univariate Analysis", 2)
-  If xcol Then
-    If MMain.$IsGUIApp = True Then
-      $ProgressBar1 = modAppSupport.FindWorkProgressBar(modHelpVariable.$LogInCategory)
-      $ProgressBar1.Visible = True
-      $ProgressBar1.Value = 0
+    xcol = InputValue("Encounter Column (if present) is ", "Univariate Analysis", 2)
+    If xcol Then
+      If MMain.$IsGUIApp = True Then
+        $ProgressBar1 = modAppSupport.FindWorkProgressBar(modHelpVariable.$LogInCategory)
+        $ProgressBar1.Visible = True
+        $ProgressBar1.Value = 0
+      Endif
+      Inc Application.Busy
+      hFile = New CUnivariate
+
+      Column = modCustPatient.GetUnivariateColumn(CInt(xcol - 1))
+      xFldList = GetSQLColumns()
+      xField = xFldList[Column]
+      res = ExecuteQuery([xField])
+
+      If res.Available Then
+        For Each res
+          xval = GetGridViewValue(Column, res[xField])
+          If xval Then
+            hFile.Add(xval)
+          Endif
+
+          If MMain.$IsGUIApp = True Then
+            $ProgressBar1.Value = (res.Index + 1) / res.Count
+            Wait
+          Endif
+        Next
+      Endif
+      Dec Application.Busy
+      If MMain.$IsGUIApp = True Then
+        $ProgressBar1.Visible = False
+      Endif
+
+      If modSettings.ShowSettingFromFIle("UnivariateAnalysis/DataType") = "Ordinal" Then
+        sOrder = ListOrder("Select Order", hFile.DistinctValues())
+      Endif
+      xx = modPSPP.GetEncChartGridNew(hFile.GetSPSSFile(), sOrder)
+      If xx Then
+        modControlSub.OpenBrowser(xx)
+      Endif
     Endif
-    Inc Application.Busy
-    hFile = New CUnivariate
 
-    Column = modCustPatient.GetUnivariateColumn(CInt(xcol - 1))
-    xFldList = GetSQLColumns()
-    xField = xFldList[Column]
-    res = ExecuteQuery([xField])
-
-    If res.Available Then
-      For Each res
-        xval = GetGridViewValue(Column, res[xField])
-        If xval Then
-          hFile.Add(xval)
-        Endif
-
-        If MMain.$IsGUIApp = True Then
-          $ProgressBar1.Value = (res.Index + 1) / res.Count
-          Wait
-        Endif
-      Next
-    Endif
-    Dec Application.Busy
-    If MMain.$IsGUIApp = True Then
-      $ProgressBar1.Visible = False
-    Endif
-
-    If modSettings.ShowSettingFromFIle("UnivariateAnalysis/DataType") = "Ordinal" Then
-      sOrder = ListOrder("Select Order", hFile.DistinctValues())
-    Endif
-    xx = modPSPP.GetEncChartGridNew(hFile.GetSPSSFile(), sOrder)
-    If xx Then
-      modControlSub.OpenBrowser(xx)
-    Endif
   Endif
 
 End
@@ -852,60 +854,63 @@ Public Sub mnucrosstab_Click()
 
   Dim hFile As CBivariate
   Dim sOrder As String[]
-  Dim hBivar As FmAnalyzeSett
   Dim hPython As FmPythonTerminal
 
-  hBivar = New FmAnalyzeSett("Bivariate", modGridView.GetGridViewColumns(GridView1))
-  hBivar.ShowModal
+  Dim xallow As Boolean
 
-  If MMain.$IsGUIApp = True Then
-    $ProgressBar1 = modAppSupport.FindWorkProgressBar(modHelpVariable.$LogInCategory)
-    $ProgressBar1.Visible = True
-    $ProgressBar1.Value = 0
-  Endif
+  xallow = StatAnalysis("Bivariate", modGridView.GetGridViewColumns(GridView1))
+  If xallow = True Then
 
-  xcol = InputValue("Encounter Column (if present) is ", "CrossTab Analysis", 2)
-  If xcol Then
-    Inc Application.Busy
-    hFile = New CBivariate
-    xFldList = GetSQLColumns()
-    Row = modCustPatient.GetCrossVarRow(CInt(xcol - 1))
-    xFieRow = xFldList[Row]
-    Column = modCustPatient.GetCrossVarColumn(CInt(xcol - 1))
-    xFieColm = xFldList[Column]
-    res = ExecuteQuery([xFieRow, xFieColm])
-
-    If res.Available Then
-      For Each res
-        xval = GetGridViewValue(Row, res[xFieRow])
-        yval = GetGridViewValue(Column, res[xFieColm])
-        If xval And If yval Then
-          hFile.Add([xval, yval])
-        Endif
-
-        If MMain.$IsGUIApp = True Then
-          $ProgressBar1.Value = (res.Index + 1) / res.Count
-          Wait
-        Endif
-      Next
-    Endif
-    Dec Application.Busy
     If MMain.$IsGUIApp = True Then
-      $ProgressBar1.Visible = False
+      $ProgressBar1 = modAppSupport.FindWorkProgressBar(modHelpVariable.$LogInCategory)
+      $ProgressBar1.Visible = True
+      $ProgressBar1.Value = 0
     Endif
 
-    If modBasic.$DataAnalysis = "ML" Then
-      hPython = New FmPythonTerminal("Bivariate", [GridView1.Columns[Row].Text, GridView1.Columns[Column].Text], hFile.GetSPSSFile())
-      modWorkSpace.Add(hPython)
-    Else
-      If modCustPatient.$CrossOutcomeType = "Ordinal" Then
-        sOrder = ListOrder("Select Order", hFile.DistinctValues())
+    xcol = InputValue("Encounter Column (if present) is ", "CrossTab Analysis", 2)
+    If xcol Then
+      Inc Application.Busy
+      hFile = New CBivariate
+      xFldList = GetSQLColumns()
+      Row = modCustPatient.GetCrossVarRow(CInt(xcol - 1))
+      xFieRow = xFldList[Row]
+      Column = modCustPatient.GetCrossVarColumn(CInt(xcol - 1))
+      xFieColm = xFldList[Column]
+      res = ExecuteQuery([xFieRow, xFieColm])
+
+      If res.Available Then
+        For Each res
+          xval = GetGridViewValue(Row, res[xFieRow])
+          yval = GetGridViewValue(Column, res[xFieColm])
+          If xval And If yval Then
+            hFile.Add([xval, yval])
+          Endif
+
+          If MMain.$IsGUIApp = True Then
+            $ProgressBar1.Value = (res.Index + 1) / res.Count
+            Wait
+          Endif
+        Next
       Endif
-      xx = modPSPP.GetCrossTabStatNew(hFile.GetSPSSFile(), hFile.GetGroups(), sOrder)
-      If xx Then
-        modControlSub.OpenBrowser(xx)
+      Dec Application.Busy
+      If MMain.$IsGUIApp = True Then
+        $ProgressBar1.Visible = False
+      Endif
+
+      If modBasic.$DataAnalysis = "ML" Then
+        hPython = New FmPythonTerminal("Bivariate", [GridView1.Columns[Row].Text, GridView1.Columns[Column].Text], hFile.GetSPSSFile())
+        modWorkSpace.Add(hPython)
+      Else
+        If modCustPatient.$CrossOutcomeType = "Ordinal" Then
+          sOrder = ListOrder("Select Order", hFile.DistinctValues())
+        Endif
+        xx = modPSPP.GetCrossTabStatNew(hFile.GetSPSSFile(), hFile.GetGroups(), sOrder)
+        If xx Then
+          modControlSub.OpenBrowser(xx)
+        Endif
       Endif
     Endif
+
   Endif
 
 End
@@ -923,50 +928,52 @@ Public Sub mnucrotab_Click()
 
   Dim hForm As FmGridCrossTab
   Dim xForm As CCrossTab
-  Dim hGdChr As FmAnalyzeSett
+  Dim xallow As Boolean
 
-  hGdChr = New FmAnalyzeSett("GridCrossTab", modGridView.GetGridViewColumns(GridView1))
-  hGdChr.ShowModal
+  xallow = StatAnalysis("GridCrossTab", modGridView.GetGridViewColumns(GridView1))
+  If xallow = True Then
 
-  If MMain.$IsGUIApp = True Then
-    $ProgressBar1 = modAppSupport.FindWorkProgressBar(modHelpVariable.$LogInCategory)
-    $ProgressBar1.Visible = True
-    $ProgressBar1.Value = 0
-  Endif
-
-  If modCustPatient.$TabRowColumn And If modCustPatient.$TabFieldColumn Then
-    xForm = New CCrossTab
-    Inc Application.Busy
-    xFldList = GetSQLColumns()
-    Row = CInt(modCustPatient.$TabRowColumn) - 1
-    xFieRow = xFldList[Row]
-    Column = CInt(modCustPatient.$TabFieldColumn) - 1
-    xFieColm = xFldList[Column]
-    res = ExecuteQuery([xFieRow, xFieColm])
-
-    If res.Available Then
-      For Each res
-        xval = GetGridViewValue(Row, res[xFieRow])
-        yval = GetGridViewValue(Column, res[xFieColm])
-        If xval And If yval Then
-          xForm.Add([xval, yval])
-        Endif
-
-        If MMain.$IsGUIApp = True Then
-          $ProgressBar1.Value = (res.Index + 1) / res.Count
-          Wait
-        Endif
-      Next
+    If MMain.$IsGUIApp = True Then
+      $ProgressBar1 = modAppSupport.FindWorkProgressBar(modHelpVariable.$LogInCategory)
+      $ProgressBar1.Visible = True
+      $ProgressBar1.Value = 0
     Endif
-    Dec Application.Busy
 
-    hForm = New FmGridCrossTab(GridView1.Columns[Row].Text, xForm.GetSPSSFile())
-    hForm.ShowModal
-    modExternal.$ExecValueColl.Clear()
-  Endif
+    If modCustPatient.$TabRowColumn And If modCustPatient.$TabFieldColumn Then
+      xForm = New CCrossTab
+      Inc Application.Busy
+      xFldList = GetSQLColumns()
+      Row = CInt(modCustPatient.$TabRowColumn) - 1
+      xFieRow = xFldList[Row]
+      Column = CInt(modCustPatient.$TabFieldColumn) - 1
+      xFieColm = xFldList[Column]
+      res = ExecuteQuery([xFieRow, xFieColm])
 
-  If MMain.$IsGUIApp = True Then
-    $ProgressBar1.Visible = False
+      If res.Available Then
+        For Each res
+          xval = GetGridViewValue(Row, res[xFieRow])
+          yval = GetGridViewValue(Column, res[xFieColm])
+          If xval And If yval Then
+            xForm.Add([xval, yval])
+          Endif
+
+          If MMain.$IsGUIApp = True Then
+            $ProgressBar1.Value = (res.Index + 1) / res.Count
+            Wait
+          Endif
+        Next
+      Endif
+      Dec Application.Busy
+
+      hForm = New FmGridCrossTab(GridView1.Columns[Row].Text, xForm.GetSPSSFile())
+      hForm.ShowModal
+      modExternal.$ExecValueColl.Clear()
+    Endif
+
+    If MMain.$IsGUIApp = True Then
+      $ProgressBar1.Visible = False
+    Endif
+
   Endif
 
 End
@@ -989,58 +996,60 @@ Public Sub mnugridsummary_Click()
   Dim xPath As String
   Dim xFldList As String[]
 
-  Dim hGdSum As FmAnalyzeSett
+  Dim xallow As Boolean
 
-  hGdSum = New FmAnalyzeSett("GridSummary", modGridView.GetGridViewColumns(GridView1))
-  hGdSum.ShowModal
+  xallow = StatAnalysis("GridSummary", modGridView.GetGridViewColumns(GridView1))
+  If xallow = True Then
 
-  Inc Application.Busy
-  xFieldList = New String[]
-  xFldList = GetSQLColumns()
-  If modCustPatient.$SumChapterColumn Then
-    ChapCol = xFldList[modCustPatient.$SumChapterColumn - 1]
-    xFieldList.Add(ChapCol)
-  Endif
-  GropCol = xFldList[modCustPatient.$SumGroupColumn - 1]
-  valCol = xFldList[modCustPatient.$SumValueColumn - 1]
-  xFieldList.Add(GropCol)
-  xFieldList.Add(valCol)
-
-  xChapList = New String[]
-  xGropList = New String[]
-  xFinList = New Variant[]
-  res = ExecuteQuery(xFieldList)
-  If res.Available Then
-    For Each res
-      xrowVar = New Variant[]
-      If modCustPatient.$SumChapterColumn Then
-        xchapval = GetGridViewValue(modCustPatient.$SumChapterColumn - 1, res[ChapCol])
-        xrowVar.Add(xchapval)
-        xChapList.Add(xchapval)
-      Endif
-      xgroup = GetGridViewValue(modCustPatient.$SumGroupColumn - 1, res[GropCol])
-      xrowVar.Add(xgroup)
-      xGropList.Add(xgroup)
-
-      xrowVar.Add(GetGridViewValue(modCustPatient.$SumValueColumn - 1, res[valCol]))
-      xFinList.Add(xrowVar)
-    Next
-  Endif
-  Dec Application.Busy
-
-  If modCustPatient.$SumGroupColumn And If modCustPatient.$SumValueColumn Then
+    Inc Application.Busy
+    xFieldList = New String[]
+    xFldList = GetSQLColumns()
     If modCustPatient.$SumChapterColumn Then
-      If modCustPatient.$SummaryType = "Summation(Table)" Then
-        xPath = modCHTMLReport.SummaryGridChapterTableReport("Table", cmbtable.Text, modString.GetDistinctStringArray(xChapList), modString.GetDistinctStringArray(xGropList), xFinList)
-      Else If modCustPatient.$SummaryType = "Count(Table)" Then
-        xPath = modCHTMLReport.SummaryGridChapCountTableReport("Table", cmbtable.Text, modString.GetDistinctStringArray(xChapList), modString.GetDistinctStringArray(xGropList), xFinList)
-      Else
-        xPath = modCHTMLReport.SummaryGridChapterReport("Table", cmbtable.Text, modString.GetDistinctStringArray(xChapList), modString.GetDistinctStringArray(xGropList), xFinList)
-      Endif
-    Else
-      xPath = modCHTMLReport.SummaryGridReport("Table", cmbtable.Text, modString.GetDistinctStringArray(xGropList), xFinList)
+      ChapCol = xFldList[modCustPatient.$SumChapterColumn - 1]
+      xFieldList.Add(ChapCol)
     Endif
-    modControlSub.DisplayReportExport(xPath)
+    GropCol = xFldList[modCustPatient.$SumGroupColumn - 1]
+    valCol = xFldList[modCustPatient.$SumValueColumn - 1]
+    xFieldList.Add(GropCol)
+    xFieldList.Add(valCol)
+
+    xChapList = New String[]
+    xGropList = New String[]
+    xFinList = New Variant[]
+    res = ExecuteQuery(xFieldList)
+    If res.Available Then
+      For Each res
+        xrowVar = New Variant[]
+        If modCustPatient.$SumChapterColumn Then
+          xchapval = GetGridViewValue(modCustPatient.$SumChapterColumn - 1, res[ChapCol])
+          xrowVar.Add(xchapval)
+          xChapList.Add(xchapval)
+        Endif
+        xgroup = GetGridViewValue(modCustPatient.$SumGroupColumn - 1, res[GropCol])
+        xrowVar.Add(xgroup)
+        xGropList.Add(xgroup)
+
+        xrowVar.Add(GetGridViewValue(modCustPatient.$SumValueColumn - 1, res[valCol]))
+        xFinList.Add(xrowVar)
+      Next
+    Endif
+    Dec Application.Busy
+
+    If modCustPatient.$SumGroupColumn And If modCustPatient.$SumValueColumn Then
+      If modCustPatient.$SumChapterColumn Then
+        If modCustPatient.$SummaryType = "Summation(Table)" Then
+          xPath = modCHTMLReport.SummaryGridChapterTableReport("Table", cmbtable.Text, modString.GetDistinctStringArray(xChapList), modString.GetDistinctStringArray(xGropList), xFinList)
+        Else If modCustPatient.$SummaryType = "Count(Table)" Then
+          xPath = modCHTMLReport.SummaryGridChapCountTableReport("Table", cmbtable.Text, modString.GetDistinctStringArray(xChapList), modString.GetDistinctStringArray(xGropList), xFinList)
+        Else
+          xPath = modCHTMLReport.SummaryGridChapterReport("Table", cmbtable.Text, modString.GetDistinctStringArray(xChapList), modString.GetDistinctStringArray(xGropList), xFinList)
+        Endif
+      Else
+        xPath = modCHTMLReport.SummaryGridReport("Table", cmbtable.Text, modString.GetDistinctStringArray(xGropList), xFinList)
+      Endif
+      modControlSub.DisplayReportExport(xPath)
+    Endif
+
   Endif
 
 End

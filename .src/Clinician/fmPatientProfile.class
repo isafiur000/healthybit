@@ -89,8 +89,8 @@ Public Sub GetF2Code()
       If modGlobalSetting.ShowSettingFromDB("GeneralSettings/OnlineAccess_DispensingForm") = "Yes" Then
         sOutstr = RemoteRequest("Pharmacy")
         If sOutstr Then
-          txtencid.Text = Split(sOutstr, "@")[0]
-          $PatientComp = Split(sOutstr, "@")[1]
+          txtencid.Text = Split(sOutstr, "|")[0]
+          $PatientComp = Split(sOutstr, "|")[1]
         Endif
       Endif
     Endif
@@ -98,8 +98,8 @@ Public Sub GetF2Code()
     If modGlobalSetting.ShowSettingFromDB("GeneralSettings/OnlineAccess_ProcedureForm") = "Yes" Then
       sOutstr = RemoteRequest("Procedure")
       If sOutstr Then
-        txtencid.Text = Split(sOutstr, "@")[0]
-        $PatientComp = Split(sOutstr, "@")[1]
+        txtencid.Text = Split(sOutstr, "|")[0]
+        $PatientComp = Split(sOutstr, "|")[1]
       Endif
     Endif
   Else If $ParentForm = "fmExtProcedure" Then
@@ -108,8 +108,8 @@ Public Sub GetF2Code()
     If modGlobalSetting.ShowSettingFromDB("GeneralSettings/OnlineAccess_DispensingForm") = "Yes" Then
       sOutstr = RemoteRequest("Pharmacy")
       If sOutstr Then
-        txtencid.Text = Split(sOutstr, "@")[0]
-        $PatientComp = Split(sOutstr, "@")[1]
+        txtencid.Text = Split(sOutstr, "|")[0]
+        $PatientComp = Split(sOutstr, "|")[1]
       Endif
     Endif
   Endif
