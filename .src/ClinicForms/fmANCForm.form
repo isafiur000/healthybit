@@ -22,16 +22,24 @@
         Expand = True
         Arrangement = Arrange.Vertical
         { Panel4 Panel
-          MoveScaled(0,0,46,3)
+          MoveScaled(0,0,63,3)
           Arrangement = Arrange.Horizontal
           { Label3 Label
-            MoveScaled(0,0,32,3)
+            MoveScaled(0,0,17,3)
             Font = Font["Bold"]
             Expand = True
             Text = ("RISK Factors")
           }
+          { chkoldform CheckBox
+            MoveScaled(22,0,15,3)
+            Text = ("Old Format")
+          }
+          { dtlmp DateBox
+            MoveScaled(39,0,11,3)
+            Visible = False
+          }
           { btnvisual Button
-            MoveScaled(33,0,12,3)
+            MoveScaled(50,0,12,3)
             Text = ("Save")
             Picture = Picture["icon:/small/apply"]
           }
@@ -100,7 +108,7 @@
             Border = Border.Plain
             Text = ("LMP")
           }
-          { dtlmp ToolButton
+          { btnlmp ToolButton
             MoveScaled(35,0.5,3,3)
             Picture = Picture["icon:/small/calendar"]
           }
@@ -118,7 +126,7 @@
             Border = Border.Plain
             Text = ("EDD")
           }
-          { dtedd ToolButton
+          { btnedd ToolButton
             MoveScaled(35,0.5,3,3)
             Picture = Picture["icon:/small/calendar"]
           }
@@ -136,7 +144,7 @@
             Border = Border.Plain
             Text = ("EDD (Scan)")
           }
-          { dteddscan ToolButton
+          { btneddscan ToolButton
             MoveScaled(35,0.5,3,3)
             Picture = Picture["icon:/small/calendar"]
           }

@@ -46,16 +46,18 @@ End
 
 Public Sub GetUserList()
 
-  $rData = modDatabase.$myConn.Exec("select fldpatientval,fldstatus,fldpatientval from tblpatientpass where lower(fldpatientval) like &1 ORDER BY fldpatientval ASC", LCase(txtsearch.Text) & "%")
-  $aMyFields = New String[]
-  modGridView.ReadSmallData(GridView1, $rData, $aMyFields)
-  With GridView1
-    .Columns[0].Width = 100 * modBasic.$AppWidthRatio
-    .Columns[1].Width = 25 * modBasic.$AppWidthRatio
-    .Columns[2].Width = 200 * modBasic.$AppWidthRatio
-    .Columns[0].Text = "UserID"
-    .Columns[2].Text = "User Name"
-  End With
+  If Len(txtsearch.Text) Then
+    $rData = modDatabase.$myConn.Exec("select fldpatientval,fldstatus,fldpatientval from tblpatientpass where lower(fldpatientval) like &1 ORDER BY fldpatientval ASC", LCase(txtsearch.Text) & "%")
+    $aMyFields = New String[]
+    modGridView.ReadSmallData(GridView1, $rData, $aMyFields)
+    With GridView1
+      .Columns[0].Width = 100 * modBasic.$AppWidthRatio
+      .Columns[1].Width = 25 * modBasic.$AppWidthRatio
+      .Columns[2].Width = 200 * modBasic.$AppWidthRatio
+      .Columns[0].Text = "UserID"
+      .Columns[2].Text = "User Name"
+    End With
+  Endif
 
 End
 

@@ -448,6 +448,7 @@ Private Function ExecuteQuery(encid As String) As Result
   Dim xrestr As String
   Dim xList As String[]
   Dim i As Integer
+  Dim fldLst As String[]
 
   Dim xsql As String
   Dim strItem As String[] = ["Discharged", "LAMA", "Death", "Refer", "Absconder"]
@@ -463,6 +464,7 @@ Private Function ExecuteQuery(encid As String) As Result
     xstate = False
   Endif
 
+  fldLst = ["fldid", "fldtime_order", "fldroute", "flditem", "fldqtydisp", "CONCAT(flditem, '|', flddose)", "fldfreq", "flddays", "fldlabel", "flddirection", "fldcomp_order", "fldencounterval", "flditemtype", "fldfixname", "fldfixrate", "fldtaxper", "flddiscper", "fldbillingmode", "flddisctype", "fldacledger", "fldbilltype", "fldcashincredit"]
   If txtstatus.Text = "Admitted" Then
     If $RestrictType And If $RestrictList.Count Then
       xList = $RestrictList.Copy()
@@ -496,38 +498,38 @@ Private Function ExecuteQuery(encid As String) As Result
   If rbencid.Value = True Then
     If chkdate.Value = True Then
       If rboutpat.Value = True Then
-        res = modDatabase.$myConn.Exec("select fldid,fldtime_order,fldroute,flditem,fldqtydisp,flddose,fldfreq,flddays,fldlabel,flddirection,fldcomp_order,fldencounterval,flditemtype,fldfixname,fldfixrate,fldtaxper,flddiscper,fldbillingmode,flddisctype,fldacledger,fldbilltype,fldcashincredit from tblpatdosing where fldencounterval=&1 and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldtime_order>=&6 and fldtime_order<=&7 and fldstatus=&8 and fldsave_order=&9" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, modDate.StartSqlDate(dtselected.Value), modDate.EndSqlDate(DateAdd(dtselected.Value, gb.Day, txtdtrange.Value)), "Registered", xstate)
+        res = modDatabase.$myConn.Exec("select " & fldLst.Join(",") & " from tblpatdosing where fldencounterval=&1 and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldtime_order>=&6 and fldtime_order<=&7 and fldstatus=&8 and fldsave_order=&9" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, modDate.StartSqlDate(dtselected.Value), modDate.EndSqlDate(DateAdd(dtselected.Value, gb.Day, txtdtrange.Value)), "Registered", xstate)
       Else If rbinpat.Value = True Then
-        res = modDatabase.$myConn.Exec("select fldid,fldtime_order,fldroute,flditem,fldqtydisp,flddose,fldfreq,flddays,fldlabel,flddirection,fldcomp_order,fldencounterval,flditemtype,fldfixname,fldfixrate,fldtaxper,flddiscper,fldbillingmode,flddisctype,fldacledger,fldbilltype,fldcashincredit from tblpatdosing where fldencounterval=&1 and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldtime_order>=&6 and fldtime_order<=&7 and fldstatus=&8 and fldsave_order=&9" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, modDate.StartSqlDate(dtselected.Value), modDate.EndSqlDate(DateAdd(dtselected.Value, gb.Day, txtdtrange.Value)), "Admitted", xstate)
+        res = modDatabase.$myConn.Exec("select " & fldLst.Join(",") & " from tblpatdosing where fldencounterval=&1 and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldtime_order>=&6 and fldtime_order<=&7 and fldstatus=&8 and fldsave_order=&9" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, modDate.StartSqlDate(dtselected.Value), modDate.EndSqlDate(DateAdd(dtselected.Value, gb.Day, txtdtrange.Value)), "Admitted", xstate)
       Else If rbexited.Value = True Then
-        res = modDatabase.$myConn.Exec("select fldid,fldtime_order,fldroute,flditem,fldqtydisp,flddose,fldfreq,flddays,fldlabel,flddirection,fldcomp_order,fldencounterval,flditemtype,fldfixname,fldfixrate,fldtaxper,flddiscper,fldbillingmode,flddisctype,fldacledger,fldbilltype,fldcashincredit from tblpatdosing where fldencounterval=&1 and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldtime_order>=&6 and fldtime_order<=&7 and fldstatus in(" & strItem.Join(",") & ") and fldsave_order=&9" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, modDate.StartSqlDate(dtselected.Value), modDate.EndSqlDate(DateAdd(dtselected.Value, gb.Day, txtdtrange.Value)), "Admitted", xstate)
+        res = modDatabase.$myConn.Exec("select " & fldLst.Join(",") & " from tblpatdosing where fldencounterval=&1 and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldtime_order>=&6 and fldtime_order<=&7 and fldstatus in(" & strItem.Join(",") & ") and fldsave_order=&9" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, modDate.StartSqlDate(dtselected.Value), modDate.EndSqlDate(DateAdd(dtselected.Value, gb.Day, txtdtrange.Value)), "Admitted", xstate)
       Endif
     Else
       If rboutpat.Value = True Then
-        res = modDatabase.$myConn.Exec("select fldid,fldtime_order,fldroute,flditem,fldqtydisp,flddose,fldfreq,flddays,fldlabel,flddirection,fldcomp_order,fldencounterval,flditemtype,fldfixname,fldfixrate,fldtaxper,flddiscper,fldbillingmode,flddisctype,fldacledger,fldbilltype,fldcashincredit from tblpatdosing where fldencounterval=&1 and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldstatus=&6 and fldsave_order=&7" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, "Registered", xstate)
+        res = modDatabase.$myConn.Exec("select " & fldLst.Join(",") & " from tblpatdosing where fldencounterval=&1 and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldstatus=&6 and fldsave_order=&7" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, "Registered", xstate)
       Else If rbinpat.Value = True Then
-        res = modDatabase.$myConn.Exec("select fldid,fldtime_order,fldroute,flditem,fldqtydisp,flddose,fldfreq,flddays,fldlabel,flddirection,fldcomp_order,fldencounterval,flditemtype,fldfixname,fldfixrate,fldtaxper,flddiscper,fldbillingmode,flddisctype,fldacledger,fldbilltype,fldcashincredit from tblpatdosing where fldencounterval=&1 and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldstatus=&6 and fldsave_order=&7" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, "Admitted", xstate)
+        res = modDatabase.$myConn.Exec("select " & fldLst.Join(",") & " from tblpatdosing where fldencounterval=&1 and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldstatus=&6 and fldsave_order=&7" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, "Admitted", xstate)
       Else If rbexited.Value = True Then
-        res = modDatabase.$myConn.Exec("select fldid,fldtime_order,fldroute,flditem,fldqtydisp,flddose,fldfreq,flddays,fldlabel,flddirection,fldcomp_order,fldencounterval,flditemtype,fldfixname,fldfixrate,fldtaxper,flddiscper,fldbillingmode,flddisctype,fldacledger,fldbilltype,fldcashincredit from tblpatdosing where fldencounterval=&1 and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldstatus in(" & strItem.Join(",") & ") and fldsave_order=&7" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, "Admitted", xstate)
+        res = modDatabase.$myConn.Exec("select " & fldLst.Join(",") & " from tblpatdosing where fldencounterval=&1 and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldstatus in(" & strItem.Join(",") & ") and fldsave_order=&7" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, "Admitted", xstate)
       Endif
     Endif
 
   Else If rbinvoice.Value = True Then
     If chkdate.Value = True Then
       If rboutpat.Value = True Then
-        res = modDatabase.$myConn.Exec("select fldid,fldtime_order,fldroute,flditem,fldqtydisp,flddose,fldfreq,flddays,fldlabel,flddirection,fldcomp_order,fldencounterval,flditemtype,fldfixname,fldfixrate,fldtaxper,flddiscper,fldbillingmode,flddisctype,fldacledger,fldbilltype,fldcashincredit from tblpatdosing where fldid in(select fldparent from tblpatbilling where fldbillno=&1) and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldtime_order>=&6 and fldtime_order<=&7 and fldstatus=&8 and fldsave_order=&9" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, modDate.StartSqlDate(dtselected.Value), modDate.EndSqlDate(DateAdd(dtselected.Value, gb.Day, txtdtrange.Value)), "Registered", xstate)
+        res = modDatabase.$myConn.Exec("select " & fldLst.Join(",") & " from tblpatdosing where fldid in(select fldparent from tblpatbilling where fldbillno=&1) and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldtime_order>=&6 and fldtime_order<=&7 and fldstatus=&8 and fldsave_order=&9" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, modDate.StartSqlDate(dtselected.Value), modDate.EndSqlDate(DateAdd(dtselected.Value, gb.Day, txtdtrange.Value)), "Registered", xstate)
       Else If rbinpat.Value = True Then
-        res = modDatabase.$myConn.Exec("select fldid,fldtime_order,fldroute,flditem,fldqtydisp,flddose,fldfreq,flddays,fldlabel,flddirection,fldcomp_order,fldencounterval,flditemtype,fldfixname,fldfixrate,fldtaxper,flddiscper,fldbillingmode,flddisctype,fldacledger,fldbilltype,fldcashincredit from tblpatdosing where fldid in(select fldparent from tblpatbilling where fldbillno=&1) and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldtime_order>=&6 and fldtime_order<=&7 and fldstatus=&8 and fldsave_order=&9" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, modDate.StartSqlDate(dtselected.Value), modDate.EndSqlDate(DateAdd(dtselected.Value, gb.Day, txtdtrange.Value)), "Admitted", xstate)
+        res = modDatabase.$myConn.Exec("select " & fldLst.Join(",") & " from tblpatdosing where fldid in(select fldparent from tblpatbilling where fldbillno=&1) and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldtime_order>=&6 and fldtime_order<=&7 and fldstatus=&8 and fldsave_order=&9" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, modDate.StartSqlDate(dtselected.Value), modDate.EndSqlDate(DateAdd(dtselected.Value, gb.Day, txtdtrange.Value)), "Admitted", xstate)
       Else If rbexited.Value = True Then
-        res = modDatabase.$myConn.Exec("select fldid,fldtime_order,fldroute,flditem,fldqtydisp,flddose,fldfreq,flddays,fldlabel,flddirection,fldcomp_order,fldencounterval,flditemtype,fldfixname,fldfixrate,fldtaxper,flddiscper,fldbillingmode,flddisctype,fldacledger,fldbilltype,fldcashincredit from tblpatdosing where fldid in(select fldparent from tblpatbilling where fldbillno=&1) and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldtime_order>=&6 and fldtime_order<=&7 and fldstatus in(" & strItem.Join(",") & ") and fldsave_order=&9" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, modDate.StartSqlDate(dtselected.Value), modDate.EndSqlDate(DateAdd(dtselected.Value, gb.Day, txtdtrange.Value)), "Admitted", xstate)
+        res = modDatabase.$myConn.Exec("select " & fldLst.Join(",") & " from tblpatdosing where fldid in(select fldparent from tblpatbilling where fldbillno=&1) and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldtime_order>=&6 and fldtime_order<=&7 and fldstatus in(" & strItem.Join(",") & ") and fldsave_order=&9" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, modDate.StartSqlDate(dtselected.Value), modDate.EndSqlDate(DateAdd(dtselected.Value, gb.Day, txtdtrange.Value)), "Admitted", xstate)
       Endif
     Else
       If rboutpat.Value = True Then
-        res = modDatabase.$myConn.Exec("select fldid,fldtime_order,fldroute,flditem,fldqtydisp,flddose,fldfreq,flddays,fldlabel,flddirection,fldcomp_order,fldencounterval,flditemtype,fldfixname,fldfixrate,fldtaxper,flddiscper,fldbillingmode,flddisctype,fldacledger,fldbilltype,fldcashincredit from tblpatdosing where fldid in(select fldparent from tblpatbilling where fldbillno=&1) and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldstatus=&6 and fldsave_order=&7" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, "Registered", xstate)
+        res = modDatabase.$myConn.Exec("select " & fldLst.Join(",") & " from tblpatdosing where fldid in(select fldparent from tblpatbilling where fldbillno=&1) and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldstatus=&6 and fldsave_order=&7" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, "Registered", xstate)
       Else If rbinpat.Value = True Then
-        res = modDatabase.$myConn.Exec("select fldid,fldtime_order,fldroute,flditem,fldqtydisp,flddose,fldfreq,flddays,fldlabel,flddirection,fldcomp_order,fldencounterval,flditemtype,fldfixname,fldfixrate,fldtaxper,flddiscper,fldbillingmode,flddisctype,fldacledger,fldbilltype,fldcashincredit from tblpatdosing where fldid in(select fldparent from tblpatbilling where fldbillno=&1) and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldstatus=&6 and fldsave_order=&7" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, "Admitted", xstate)
+        res = modDatabase.$myConn.Exec("select " & fldLst.Join(",") & " from tblpatdosing where fldid in(select fldparent from tblpatbilling where fldbillno=&1) and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldstatus=&6 and fldsave_order=&7" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, "Admitted", xstate)
       Else If rbexited.Value = True Then
-        res = modDatabase.$myConn.Exec("select fldid,fldtime_order,fldroute,flditem,fldqtydisp,flddose,fldfreq,flddays,fldlabel,flddirection,fldcomp_order,fldencounterval,flditemtype,fldfixname,fldfixrate,fldtaxper,flddiscper,fldbillingmode,flddisctype,fldacledger,fldbilltype,fldcashincredit from tblpatdosing where fldid in(select fldparent from tblpatbilling where fldbillno=&1) and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldstatus in(" & strItem.Join(",") & ") and fldsave_order=&7" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, "Admitted", xstate)
+        res = modDatabase.$myConn.Exec("select " & fldLst.Join(",") & " from tblpatdosing where fldid in(select fldparent from tblpatbilling where fldbillno=&1) and fldlevel=&2 and flditemtype like &3 and fldcurval=&4 and fldqtydisp>&5 and fldstatus in(" & strItem.Join(",") & ") and fldsave_order=&7" & xrestr & xsql, encid, "Requested", "%", "Continue", 0, "Admitted", xstate)
       Endif
     Endif
 
@@ -597,6 +599,8 @@ Public Sub GridView2_Data(Row As Integer, Column As Integer)
   modGeneralMain.GridViewDecoration(GridView2, Row)
   If Column = 1 Then
     GridView2.Data.Text = modReportVar.GetDateTimeReport($rData2[$aMyFields2[Column]], gb.GeneralDate)
+  Else If Column = 5 Then
+    GridView2.Data.Text = GetMedicineDose($rData2[$aMyFields2[Column]])
   Else If Column = 8 Then
     GridView2.Data.Picture = Picture[modMisc.SetGridCheckIcon($rData2["fldlabel"])]
     GridView2.Data.Text = ""
@@ -607,6 +611,22 @@ Public Sub GridView2_Data(Row As Integer, Column As Integer)
   Endif
   GridView2.Rows[Row].Height = Max(GridView2.Rows[Row].Height, GridView2.Data.Font.RichTextHeight(GridView2.Data.Text, GridView2.Columns[Column].Width - 5 * modBasic.$AppWidthRatio) + (GridView2.Rows.Height - GridView2.Font.Height))
   GridView2.Data.WordWrap = True
+
+End
+
+Private Function GetMedicineDose(sItem As String) As String
+
+  Dim asx As String[]
+  Dim xx As String
+
+  asx = Split(sItem, "|")
+  If asx.Count = 2 Then
+    xx = asx[1] & Space(1) & modMedConstant.GetMedicineDoseUnit(asx[0])
+  Else
+    xx = ""
+  Endif
+
+  Return xx
 
 End
 

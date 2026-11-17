@@ -4,6 +4,7 @@ Private $focus As Boolean
 Private $sType As String
 Private $DataType As String
 Private $UserRestrict As String[]
+Private $PatientNum As String
 Private $sTatus As String
 
 Private $billModeTest As String
@@ -171,6 +172,7 @@ Private Sub GetEncounterValue()
             dtdob.Value = modPatient.GetPatientBirthDay(Trim(txtencid.Text))
             modDateSub.GetAgeControlFromDate(dtdob.Value, txtpatage, cmbpatageunit)
 
+            $PatientNum = modPatient.GetPatientNoByEnc(Trim(txtencid.Text))
             $sTatus = modPatient.CurrentAdmissionStatus(Trim(txtencid.Text))
             txtnow.Text = $sTatus
             txtbedno.Text = modPatient.GetLocationSetting(Trim(txtencid.Text), $sTatus)
@@ -765,6 +767,91 @@ Public Sub mnuhidepat_Click()
   Else
     mnuhidepat.Text = "Hide Profile"
     Frame1.Visible = True
+  Endif
+
+End
+
+''--------------------- History ---------------------
+
+Public Sub mnuhistory_Click()
+
+  modPatReports.GetVisitHistoryResult($PatientNum)
+
+End
+
+Public Sub mnuvisiremote_Click()
+
+  modPatReports.GetRepoVisitHistoryResult($PatientNum)
+
+End
+
+Public Sub mnuexamlocal_Click()
+
+  modPatReports.GetPatHistoryLocalResult("Examination", Trim(txtencid.Text), MMain.$defUnit)
+
+End
+
+Public Sub mnuexamremote_Click()
+
+  modPatReports.GetRepoHistoryLocalResult("Examination", Trim(txtencid.Text), MMain.$defUnit)
+
+End
+
+Public Sub mnulablocal_Click()
+
+  modPatReports.GetPatHistoryLocalResult("Laboratory", Trim(txtencid.Text), MMain.$defUnit)
+
+End
+
+Public Sub mnulabremote_Click()
+
+  modPatReports.GetRepoHistoryLocalResult("Laboratory", Trim(txtencid.Text), MMain.$defUnit)
+
+End
+
+Public Sub mnuraiolocal_Click()
+
+  modPatReports.GetPatHistoryLocalResult("Radiology", Trim(txtencid.Text), MMain.$defUnit)
+
+End
+
+Public Sub mnuradioremote_Click()
+
+  modPatReports.GetRepoHistoryLocalResult("Radiology", Trim(txtencid.Text), MMain.$defUnit)
+
+End
+
+Public Sub mnumedicinelocal_Click()
+
+  modPatReports.GetPatHistoryLocalResult("Medicines", Trim(txtencid.Text), MMain.$defUnit)
+
+End
+
+Public Sub mnudrugremote_Click()
+
+  modPatReports.GetRepoHistoryLocalResult("Medicines", Trim(txtencid.Text), MMain.$defUnit)
+
+End
+
+Public Sub mnuhistrepo_Click()
+
+  modPatReports.GetSelectHistoryResult(Trim(txtencid.Text), MMain.$defUnit)
+
+End
+
+Public Sub mnureporemote_Click()
+
+  modPatReports.GetRepoSelectHistoryResult(Trim(txtencid.Text), MMain.$defUnit)
+
+End
+
+Public Sub mnupacshist_Click()
+
+  Dim hForm As FmPacsFind
+
+  If txtencid.Text Then
+    hForm = New FmPacsFind(Trim(txtencid.Text), "History")
+    hForm.ShowModal
   Endif
 
 End

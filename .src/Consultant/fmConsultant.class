@@ -702,3 +702,17 @@ Public Sub mnuwebnotice_Click()
   fmWebNotice.ShowModal
 
 End
+
+Public Sub mnupatientlist_Click()
+
+  Dim xPass As String
+
+  xPass = InputPassword("Provide Root Password", "Verification", "")
+  If modPassword.GetSuperVerification(modBasic.$lbluser, xPass) = True Then
+    fmPatientUser.Close
+    fmPatientUser.ShowModal
+  Else
+    Message.Info("Incorrect Root Password", ("OK"))
+  Endif
+
+End

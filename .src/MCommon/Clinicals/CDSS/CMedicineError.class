@@ -34,7 +34,7 @@ Public Function GetOutputMessage() As String[]
 
   messlst = New String[]
   For Each sColl In $xVar
-    messlst.Add("<u>[" & sColl["Category"] & "]</u>" & " <b>" & sColl["Drug"] & " : " & sColl["Condition"] & "</b>" & " :: " & sColl["Warning"])
+    messlst.Add("<span style='color:red;'>[" & sColl["Category"] & "]" & " <b>" & sColl["Drug"] & " : " & sColl["Condition"] & "</b></span>" & " -> " & sColl["Warning"])
 
     If modBasic.$MedLogRecommend = "Yes" Then
       modMedError.AddDrugProblemsPopUp($encid, sColl["Category"], sColl["Drug"], sColl["Condition"], sColl["Warning"], "")

@@ -8,12 +8,13 @@ Private $xslider As Slider
 
 ''Public Variables
 Public Const $strLogo As String = "icon:/small/file"
-Public $DeskWidth As Integer
 Private $DeskHeight As Integer
-Private $DeskCustWidth As String
-Public $HideFormList As String[]
-Private $advForm As FmAdvertise
+Private $DeskCustWidth As Integer
 
+Private $advForm As FmAdvertise
+Private $FixWidth As Integer = 980
+
+Public $HideFormList As String[]
 Public $RightPanelPathList As New String[]
 Public $RightPanelPointer As Integer
 
@@ -199,6 +200,7 @@ Public Sub LoadMainForms(frm As Form, pnltop As Panel, pnlleft As Panel, wrkoffi
   Dim sPict As PictureBox
   Dim sText As TextLabel
   Dim xhead As String
+  Dim deskwid As String
 
   Dim headht As String
   Dim headpic As String
@@ -229,7 +231,7 @@ Public Sub LoadMainForms(frm As Form, pnltop As Panel, pnlleft As Panel, wrkoffi
   headback = modSettings.ShowUserWiseSettingFromFIle("AppSetting_DeskHeaderBackColor")
   headfont = modSettings.ShowUserWiseSettingFromFIle("AppSetting_DeskHeaderFont")
   xDeskFact = modSettings.ShowSettingFromFIle("Application/DeskHeightFactor")
-  $DeskCustWidth = modSettings.ShowSettingFromFIle("Application/DeskWidth")
+  deskwid = modSettings.ShowSettingFromFIle("Application/DeskWidth")
 
   If modSettings.ShowSettingFromFIle("Application/ShowWindowTopBar") = "Enable" Then
     frm.Border = True
@@ -241,12 +243,11 @@ Public Sub LoadMainForms(frm As Form, pnltop As Panel, pnlleft As Panel, wrkoffi
   Else
     $DeskHeight = Screen.AvailableHeight
   Endif
-  $DeskWidth = Screen.AvailableWidth
 
   'set coordinates
   modBasic.DebugString("Setting Workspace in " & frm.Text)
   frm.Height = $DeskHeight
-  frm.Width = $DeskWidth
+  frm.Width = Screen.AvailableWidth
   frm.Left = 0
   frm.Top = 0
   frm.Arrangement = Arrange.Vertical
@@ -288,15 +289,18 @@ Public Sub LoadMainForms(frm As Form, pnltop As Panel, pnlleft As Panel, wrkoffi
 
   'main form workspace
   modBasic.DebugString("Setting Desk Workspace in " & frm.Text)
-  If $DeskCustWidth Then
-    wrkofficer.Width = CInt($DeskCustWidth) * modBasic.$AppScaleFactor
+  If deskwid And If CInt(deskwid) Then
+    $DeskCustWidth = CInt(deskwid)
   Else
     If modHelpVariable.$LogInCategory = "Cashier" Then
-      wrkofficer.Width = 960 * modBasic.$AppScaleFactor
+      $DeskCustWidth = $FixWidth
+    Else If modHelpVariable.$LogInCategory = "Clinician" Then
+      $DeskCustWidth = Min(1440 * modBasic.$AppWidthRatio, Screen.AvailableWidth - 50)
     Else
-      wrkofficer.Width = (Screen.AvailableWidth - 100) * modBasic.$AppScaleFactor
+      $DeskCustWidth = Screen.AvailableWidth - 100
     Endif
   Endif
+  wrkofficer.Width = $DeskCustWidth * modBasic.$AppScaleFactor
 
   'advertise embedder
   modBasic.DebugString("Setting Advertisement Panel in " & frm.Text)
@@ -332,27 +336,16 @@ Public Sub LoadMainForms(frm As Form, pnltop As Panel, pnlleft As Panel, wrkoffi
   If modBasic.$FormLeftWidth Then
     xleftlen = modBasic.$FormLeftWidth
   Else
-    If $DeskCustWidth Then
-      xleftlen = 0.5 * ($DeskWidth - CInt($DeskCustWidth) * modBasic.$AppScaleFactor)
+    If modHelpVariable.$LogInCategory = "Cashier" Then
+      xleftlen = 10 * modBasic.$AppScaleFactor
+    Else If modHelpVariable.$LogInCategory = "Clinician" Then
+      xleftlen = 10 * modBasic.$AppScaleFactor
     Else
-      ' xleftlen = 0.5 * ($DeskWidth - 960 * modBasic.$AppScaleFactor)
-      If modHelpVariable.$LogInCategory = "Cashier" Then
-        xleftlen = 5 * modBasic.$AppScaleFactor
-      Else
-        xleftlen = 0.5 * ($DeskWidth - (Screen.AvailableWidth - 100) * modBasic.$AppScaleFactor)
-      Endif
+      xleftlen = 0.5 * (Screen.AvailableWidth - $DeskCustWidth * modBasic.$AppScaleFactor)
     Endif
   Endif
   pnlleft.Width = xleftlen
-  If $DeskCustWidth Then
-    pnlright.Width = $DeskWidth - (xleftlen + CInt($DeskCustWidth) * modBasic.$AppScaleFactor)
-  Else
-    If modHelpVariable.$LogInCategory = "Cashier" Then
-      pnlright.Width = $DeskWidth - (xleftlen + 960 * modBasic.$AppScaleFactor)
-    Else
-      pnlright.Width = $DeskWidth - (xleftlen + (Screen.AvailableWidth - 100) * modBasic.$AppScaleFactor)
-    Endif
-  Endif
+  pnlright.Width = Screen.AvailableWidth - (xleftlen + $DeskCustWidth * modBasic.$AppScaleFactor)
 
   'left webview
   xadleft = modBasic.$FormLeftAdv
@@ -392,22 +385,20 @@ Public Sub LoadMainForms(frm As Form, pnltop As Panel, pnlleft As Panel, wrkoffi
     pnltopright.Height = 28
     pnltopright.Spacing = True
     ''controls
-    If $DeskCustWidth Then
-      btnleft = New Button(pnltopright) As "PreviousButton"
-      btnleft.Width = 35
-      btnleft.Picture = Picture["icon:/tiny/left"]
-      btnright = New Button(pnltopright) As "ForwardtButton"
-      btnright.Width = 35
-      btnright.Picture = Picture["icon:/tiny/right"]
-    Endif
+    btnleft = New Button(pnltopright) As "PreviousButton"
+    btnleft.Width = 35
+    btnleft.Picture = Picture["icon:/tiny/left"]
+    btnright = New Button(pnltopright) As "ForwardtButton"
+    btnright.Width = 35
+    btnright.Picture = Picture["icon:/tiny/right"]
+    ''slider
     $xslider = New Slider(pnltopright) As "RightSlider"
     $xslider.Expand = True
-    $xslider.MaxValue = 1000
-    If $DeskCustWidth Then
-      xbutton = New Button(pnltopright) As "RightButton"
-      xbutton.Width = 100
-      xbutton.Picture = Picture["icon:/small/refresh"]
-    Endif
+    $xslider.MaxValue = 250
+    ''right button
+    xbutton = New Button(pnltopright) As "RightButton"
+    xbutton.Width = 100
+    xbutton.Picture = Picture["icon:/small/refresh"]
 
     $RightAdView = New WebView(pnlright)
     $RightAdView.Expand = True
@@ -553,15 +544,7 @@ Public Sub ArrangeEmbedForms(frm As Form, pnl As Panel, Optional sArrange As Str
   frm.Expand = True
   pnl.Top = 0
   pnl.Left = 0
-  If $DeskCustWidth Then
-    pnl.Width = CInt($DeskCustWidth) * modBasic.$AppScaleFactor
-  Else
-    If modHelpVariable.$LogInCategory = "Cashier" Then
-      pnl.Width = 960 * modBasic.$AppScaleFactor
-    Else
-      pnl.Width = (Screen.AvailableWidth - 100) * modBasic.$AppScaleFactor
-    Endif
-  Endif
+  pnl.Width = $DeskCustWidth * modBasic.$AppScaleFactor
   If frm.Menus.Count Then
     If frm.Menus.Visible = True Then
       pnl.Height = xwrkht - (60 * modBasic.$AppScaleFactor)

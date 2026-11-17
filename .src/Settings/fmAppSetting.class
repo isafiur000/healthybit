@@ -968,7 +968,7 @@ End
 
 Public Sub btnleftpanel_Click()
 
-  If txtleftpanel.Value > (modGeneralMain.$DeskWidth - (960 * modBasic.$AppScaleFactor)) Then
+  If txtleftpanel.Value > (Screen.AvailableWidth - (960 * modBasic.$AppScaleFactor)) Then
     If Message.Question(("Forms will be pushed to left. Are you sure?"), ("No"), ("Yes")) = 2 Then
       SetLeftPanelWidth()
     Endif

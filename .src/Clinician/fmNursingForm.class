@@ -288,6 +288,7 @@ Private Sub GetEncounterValue()
         If xallow = True And If yallow = True Then
           txtpatientname.Text = modPatient.GetPatientNameByEnc(Trim(txtencid.Text))
           If txtpatientname.Text Then
+            Me.Title = txtpatientname.Text  ''Split(txtpatientname.Text, Space(1))[0]
             Panel9.Enabled = True
             txtgender.Text = modPatient.GetPatientSex(Trim(txtencid.Text))
             txtpatientaddress.Text = modPatient.GetPatientAddressByEnc(Trim(txtencid.Text))

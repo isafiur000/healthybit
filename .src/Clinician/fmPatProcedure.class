@@ -182,7 +182,6 @@ Private Sub GetEncounterValue()
 
     dtdob.Value = ""
     If txtencid.Text Then
-      Me.Title = "ENC: " & txtencid.Text
       If txtencid.Text = modBasic.$EncIdPrefix Then
       Else
         modSettings.SaveValuesToLog("LastValue/Encounter", Trim(txtencid.Text))
@@ -215,6 +214,7 @@ Private Sub GetEncounterValue()
         If xallow = True And If yallow = True Then
           txtpatientname.Text = modPatient.GetPatientNameByEnc(Trim(txtencid.Text))
           If txtpatientname.Text Then
+            Me.Title = txtpatientname.Text  ''Split(txtpatientname.Text, Space(1))[0]
             Panel6.Enabled = True
             txtgender.Text = modPatient.GetPatientSex(Trim(txtencid.Text))
             txtpatientaddress.Text = modPatient.GetPatientAddressByEnc(Trim(txtencid.Text))

@@ -722,6 +722,7 @@ Public Sub HTMLViewDOcument($path As String, encid As String, sType As String)
   Dim aPath As String
   Dim hForm As FmHtmlView
   Dim hFormKit As FmWebKitView
+  Dim xformat As String
 
   If modBasic.$ReportLogHTML = "Yes" Then
     modImage.SaveReportLog("HTML", $path, encid)
@@ -734,10 +735,20 @@ Public Sub HTMLViewDOcument($path As String, encid As String, sType As String)
     sTarget = $path
   Endif
 
+  If modBasic.$browserFormat Then
+    xformat = modBasic.$browserFormat
+  Else
+    If modGeneralMain.$RightAdView.Width > 450 * modBasic.$AppScaleFactor Then
+      xformat = "RightPanel"
+    Else
+      xformat = ""
+    Endif
+  Endif
+
   aPath = "file://" & sTarget
-  If modBasic.$browserFormat = "External" Then
+  If xformat = "External" Then
     modDevice.DesktopOpenFile(aPath)                                          ''
-  Else If modBasic.$browserFormat = "RightPanel" Then
+  Else If xformat = "RightPanel" Then
     modGeneralMain.$RightAdView.Url = aPath
     modGeneralMain.$RightPanelPathList.Add(aPath)
     modGeneralMain.$RightPanelPointer = 0
