@@ -5,6 +5,7 @@ Private $BillMode As String
 Private $sPackage As String
 Private $gender As String
 Private $agegroup As String
+Private $xValidDate As Date
 
 Private $bedLocation As String
 Private $xFinClear As Boolean
@@ -48,6 +49,7 @@ Public Sub Form_Open()
   txtgender.Text = modPatient.GetPatientSex($encid)
   $PatientNum = modPatient.GetPatientNoByEnc($encid)
   $xNHISCode = modPatient.GetPatientExtCOdebyEnc($encid)
+  $xValidDate = modPatient.ShowDiscValidityEnc($encid)
   $gender = modPatient.GetPatientSex($encid)
   $agegroup = modPatient.GetAgeGroupFIxed($encid, Now())
   ShowBillingParam($sPackage)
@@ -567,6 +569,7 @@ Private Sub SavePartialEntry(res As Result, xstate As String, Optional advReceip
   Dim xfixcode As String
   Dim ygo As Boolean
   Dim xgo As Boolean
+  Dim zgo As Boolean
 
   ygo = True
   xfixcode = modNonMedical.GetServiceItemHIAbbv(res["flditemname"])
@@ -597,7 +600,17 @@ Private Sub SavePartialEntry(res As Result, xstate As String, Optional advReceip
     Endif
   Endif
 
-  If xgo = True And If ygo = True Then
+  If res["fldbilltype"] = "Credit" Then
+    If modDate.StartSqlDate($xValidDate) < modDate.StartSqlDate(Now()) Then
+      zgo = False
+    Else
+      zgo = True
+    Endif
+  Else
+    zgo = True
+  Endif
+
+  If xgo = True And If ygo = True And If zgo = True Then
     res["fldstatus"] = "Done"
     If advReceipt Then
       res["fldextracol"] = advReceipt

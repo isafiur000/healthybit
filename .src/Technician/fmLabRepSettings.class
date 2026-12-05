@@ -813,7 +813,7 @@ Private Sub ManipulateSecondGrid(Row As Integer, testid As Long)
 
   Dim res As Result
 
-  res = modDatabase.$myConn.Edit($tblpatlabsubtest, "fldtestid=&1 and fldencounterval=&2 and fldsave=&3", testid, $encid, True)
+  res = modDatabase.$myConn.Edit($tblpatlabsubtest, "fldtestid=&1 and fldencounterval=&2 and fldsave=&3 and fldtanswertype<>&4", testid, $encid, True, "Hidden")
   If GridView1[Row, 2].Picture = Picture["icons/checked.png"] Then
     For Each res
       res["fldchk"] = True
@@ -856,8 +856,8 @@ Private Sub SHowQualiSUbTest(serial As Long)
   Dim fld As ResultField
 
   GridView2.Clear
-  sql = "select fldid,fldchk,fldsubtest,fldabnormal,fldreport,fldorder from " & $tblpatlabsubtest & " where fldtestid=&1 and fldencounterval=&2 and fldsave=&3" & modLabSub.GetLabRepoOrder("SubTest")
-  $rData1 = modDatabase.$myConn.Exec(sql, serial, $encid, True)
+  sql = "select fldid,fldchk,fldsubtest,fldabnormal,fldreport,fldorder from " & $tblpatlabsubtest & " where fldtestid=&1 and fldencounterval=&2 and fldsave=&3 and fldtanswertype<>&4" & modLabSub.GetLabRepoOrder("SubTest")
+  $rData1 = modDatabase.$myConn.Exec(sql, serial, $encid, True, "Hidden")
 
   GridView2.Columns.Count = $rData1.Fields.Count
   GridView2.Rows.Count = $rData1.Count
@@ -1008,7 +1008,7 @@ Private Sub SelectRowMulti(i As Integer)
   If GridView1[i, 1].Picture = Picture["icons/checked.png"] Then
     FillTestAutoFooter(GridView1[i, 4].Text)
   Endif
-  res = modDatabase.$myConn.Edit($tblpatlabsubtest, "fldtestid=&1 and fldencounterval=&2", GridView1[i, 0].Text, $encid)
+  res = modDatabase.$myConn.Edit($tblpatlabsubtest, "fldtestid=&1 and fldencounterval=&2 and fldtanswertype<>&3", GridView1[i, 0].Text, $encid, "Hidden")
   If res.Available = True Then
     GridView1[i, 2].Picture = Picture["icons/checked.png"]
     For Each res

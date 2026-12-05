@@ -20,6 +20,8 @@ Public Sub Form_Open()
   Endif
   cmbsendto.List = modBasic.$AllCompPerList
   cmbsendto.Text = "%"
+  dtfir.Value = Now()
+  dtlast.Value = Now()
 
 End
 
@@ -48,6 +50,28 @@ Public Sub cmbstatus_KeyRelease()
 
 End
 
+Public Sub dtnepfir_Click()
+
+  Dim xx As String
+
+  xx = BSDateFormat(("Enter BS Date in yyyy/mm/dd format"), ("Date Converter"), modDate.ConvertToLocaldate(dtfir.Value))
+  If xx Then
+    dtfir.Value = modDate.ConvertToEnglishdate(xx)
+  Endif
+
+End
+
+Public Sub dtneplast_Click()
+
+  Dim xx As String
+
+  xx = BSDateFormat(("Enter BS Date in yyyy/mm/dd format"), ("Date Converter"), modDate.ConvertToLocaldate(dtlast.Value))
+  If xx Then
+    dtlast.Value = modDate.ConvertToEnglishdate(xx)
+  Endif
+
+End
+
 ''======================= ORDERED VIEW ===========================
 Public Sub btnrefresh_Click()
 
@@ -61,8 +85,13 @@ Private Sub SHowOrderGridView()
 
   Dim sql As String
 
-  sql = "select fldid,fldordtime,fldordcomp,fldstockid,fldcategory,fldfinalqty,fldurgent,fldexpdate,fldstatus,fldid,fldreference,fldtime,flduserid,fldcomp from tblrequest where fldcomp like &1 and fldstatus=&2 and fldordcomp like &3 and fldsave=&4"
-  $rData1 = modDatabase.$myConn.Exec(sql, cmbfrom.Text, cmbstatus.Text, cmbsendto.Text, True)
+  If chkalldates.Value = True Then
+    sql = "select fldid,fldordtime,fldordcomp,fldstockid,fldcategory,fldfinalqty,fldurgent,fldexpdate,fldstatus,fldid,fldreference,fldtime,flduserid,fldcomp from tblrequest where fldcomp like &1 and fldstatus=&2 and fldordcomp like &3 and fldsave=&4"
+    $rData1 = modDatabase.$myConn.Exec(sql, cmbfrom.Text, cmbstatus.Text, cmbsendto.Text, True)
+  Else
+    sql = "select fldid,fldordtime,fldordcomp,fldstockid,fldcategory,fldfinalqty,fldurgent,fldexpdate,fldstatus,fldid,fldreference,fldtime,flduserid,fldcomp from tblrequest where fldcomp like &1 and fldstatus=&2 and fldordcomp like &3 and fldsave=&4 and fldordtime>=&5 and fldordtime<=&6"
+    $rData1 = modDatabase.$myConn.Exec(sql, cmbfrom.Text, cmbstatus.Text, cmbsendto.Text, True, modDate.StartSqlDate(dtfir.Value), modDate.EndSqlDate(dtlast.Value))
+  Endif
   $aMyFields1 = New String[]
   modGridView.ReadSmallData(GridView2, $rData1, $aMyFields1)
 

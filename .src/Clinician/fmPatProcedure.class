@@ -13,6 +13,7 @@ Private $AlphaList As String[]
 Private $sLevel As String
 Private $PositionList As String[]
 Private $SyndroType As String
+Private $xValidDate As Date
 
 Private $ExamLst As String[]
 Private $RuleChartLst As String[]
@@ -223,6 +224,7 @@ Private Sub GetEncounterValue()
 
             $PatientNum = modPatient.GetPatientNoByEnc(Trim(txtencid.Text))
             $sTatus = modPatient.CurrentAdmissionStatus(Trim(txtencid.Text))
+            $xValidDate = modPatient.ShowDiscValidityEnc(Trim(txtencid.Text))
             txtnow.Text = $sTatus
             txtbedno.Text = modPatient.GetLocationSetting(Trim(txtencid.Text), $sTatus)
             $dtRegist = modPatient.GetRecordDate(Trim(txtencid.Text))
