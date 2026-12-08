@@ -108,7 +108,7 @@ Private Sub ShowPatHistory()
     If cmbinpathistory.Text = "Initial Planning" Or If cmbinpathistory.Text = "Expert Planning" Then
       xcomplAr = modPatPatho.ShowSelectedNoteUser($encid, cmbinpathistory.Text)
     Else
-      xcomplAr = modPatPatho.ShowSelectedHistoryUser($encid, cmbinpathistory.Text)
+      xcomplAr = modPatPatho.ShowSelectedHistoryUser($encid, cmbinpathistory.Text, $patDepart)
     Endif
     If xcomplAr And If xcomplAr.Count Then
       txthistory.RichText = xcomplAr[0]

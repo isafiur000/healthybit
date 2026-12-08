@@ -23,7 +23,7 @@ Public Sub Form_Open()
   modGeneralMain.ArrangeFormCentre(Me, "False")
   Me.Title = $strType & " Files"
   If $strType = "DICOM" Then
-    cmbserver.List = modMisc.GetPacsServerList()
+    cmbserver.List = modPACS.GetPacsServerList()
     pnlupload.Visible = True
   Else
     pnlupload.Visible = False

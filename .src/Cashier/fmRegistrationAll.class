@@ -2607,6 +2607,7 @@ Private Sub GetIMISDataAPI(xfile As String)
   Dim xdistrict As String
   Dim xfirserv As String
   Dim ximage As String
+  Dim xnatid As String
 
   Dim xPolicy As String
   Dim xexpdate As Date
@@ -2649,6 +2650,7 @@ Private Sub GetIMISDataAPI(xfile As String)
     xdob = hCform.GetPatientDateBirth()
     xdistrict = hCform.GetPatientDistrict()
     xfirserv = hCform.GetPatientFirstService()
+    xnatid = hCform.GetPatientNationalID()
     ximage = hCform.GetPatientImage()
 
     If xname Then
@@ -2747,7 +2749,10 @@ Private Sub GetIMISDataAPI(xfile As String)
     Endif
 
     If xname Then
-      xmessage = "<h1>" & xname & modString.HTMLBlankSpace(1) & xsurname & "</h1>"
+      xmessage = "<h2>" & xname & modString.HTMLBlankSpace(1) & xsurname & "</h2>"
+      If xnatid Then
+        xmessage = xmessage & "<b>National ID : </b>" & xnatid
+      Endif
 
       If xallow1 = False And If aPolicy Then
         xmessage = xmessage & "<br><b>" & aPolicy & " Expired</b>"

@@ -797,6 +797,13 @@ Public $ClaimLoadURL As String
 Public $ClaimAutoDocs As String
 
 ''imis manage
+Public $IMISPatientURL As String
+Public $IMISEligibleURL As String
+Public $IMISClaimURL As String
+Public $IMISValidateURL As String
+Public $IMISReturnURL As String
+Public $IMISNatIdURL As String
+
 Public $HIChronicList As String[]
 Public $HIPackLst As String[]
 Public $HIPackage As String
@@ -805,11 +812,6 @@ Public $HICancelPack As String
 Public $IMISUser As String
 Public $IMISPass As String
 Public $IMISRemoUser As String
-Public $IMISPatientURL As String
-Public $IMISEligibleURL As String
-Public $IMISClaimURL As String
-Public $IMISValidateURL As String
-Public $IMISReturnURL As String
 Public $IMISHospUUID As String
 Public $IMISAdminUUID As String
 Public $IMISCACert As String
@@ -1397,11 +1399,6 @@ Public Sub LoadClaimParametes()
   $IMISUser = UnBase64(modSettings.ShowSettingFromFIle("InsuranceMain/UserName"))
   $IMISPass = UnBase64(modSettings.ShowSettingFromFIle("InsuranceMain/Password"))
   $IMISRemoUser = UnBase64(modSettings.ShowSettingFromFIle("InsuranceMain/RemoteUser"))
-  $IMISPatientURL = modSettings.ShowSettingFromFIle("InsuranceMain/PatientURL")
-  $IMISEligibleURL = modSettings.ShowSettingFromFIle("InsuranceMain/EligibleURL")
-  $IMISClaimURL = modSettings.ShowSettingFromFIle("InsuranceMain/ClaimURL")
-  $IMISValidateURL = modSettings.ShowSettingFromFIle("InsuranceMain/ValidationURL")
-  $IMISReturnURL = modSettings.ShowSettingFromFIle("InsuranceMain/ReturnURL")
   $IMISHospUUID = modSettings.ShowSettingFromFIle("InsuranceMain/HospitalUUID")
   $IMISAdminUUID = modSettings.ShowSettingFromFIle("InsuranceMain/ClaimAdminUUID")
   $IMISCACert = modSettings.ShowSettingFromFIle("InsuranceMain/CACertificate")
@@ -1409,6 +1406,13 @@ Public Sub LoadClaimParametes()
   $IMISICDForm = modSettings.ShowSettingFromFIle("InsuranceMain/ICDFormat")
   $IMISAgent = modSettings.ShowSettingFromFIle("InsuranceMain/UserAgent")
   $IMISAutoClaim = modSettings.ShowSettingFromFIle("InsuranceMain/AutoClaim")
+
+  $IMISPatientURL = modSettings.ShowSettingFromFIle("InsuranceMain/PatientURL")
+  $IMISEligibleURL = modSettings.ShowSettingFromFIle("InsuranceMain/EligibleURL")
+  $IMISClaimURL = modSettings.ShowSettingFromFIle("InsuranceMain/ClaimURL")
+  $IMISValidateURL = modSettings.ShowSettingFromFIle("InsuranceMain/ValidationURL")
+  $IMISReturnURL = modSettings.ShowSettingFromFIle("InsuranceMain/ReturnURL")
+  $IMISNatIdURL = modSettings.ShowSettingFromFIle("InsuranceMain/NationalIdURL")
 
 End
 
@@ -2703,6 +2707,7 @@ End
 Public Sub ClinicFormSettings()
 
   $RadioPACSForm = modSettings.ShowSettingFromFIle("Radiology/PACSForm")
+  modPACS.LoadPACSConfig()
 
 End
 
@@ -2814,5 +2819,7 @@ Public Sub CloudAISettings()
   Else
     $CloudAIDrugQuery = New String[]
   Endif
+
+  modMLModels.LoadMLModelsConfig()
 
 End

@@ -1,7 +1,7 @@
 # Gambas Form File 3.0
 
 { Form Form
-  MoveScaled(0,0,105,47)
+  MoveScaled(0,0,105,56)
   Text = ("Department Settings")
   Resizable = False
   { btnsettall Button
@@ -10,9 +10,9 @@
     Picture = Picture["icon:/small/edit"]
   }
   { IconPanel1 IconPanel
-    MoveScaled(1,5,103,41)
+    MoveScaled(1,5,103,50)
     Enabled = False
-    Count = 9
+    Count = 11
     Index = 0
     Text = ("General")
     { Label7 Label
@@ -913,6 +913,232 @@
     { btnsyncdemograp ToolButton
       MoveScaled(36,21,3,3)
       Picture = Picture["icon:/small/apply"]
+    }
+    Index = 9
+    Text = ("PACS")
+    { Panel2 Panel
+      MoveScaled(0,0,73,46)
+      Border = Border.Plain
+      { Label70 Label
+        MoveScaled(13,17,8,3)
+        Border = Border.Plain
+        Text = ("Port")
+      }
+      { txtpacshost TextBox
+        MoveScaled(22,5,24,3)
+        ToolTip = ("PACS Host/IP")
+      }
+      { txtpacsport TextBox
+        MoveScaled(22,17,14,3)
+        ToolTip = ("PACS Connection Port")
+      }
+      { btnpacshost ToolButton
+        MoveScaled(47,5,3,3)
+        Picture = Picture["icon:/small/apply"]
+      }
+      { btnpacsaet ToolButton
+        MoveScaled(47,13,3,3)
+        Picture = Picture["icon:/small/apply"]
+      }
+      { btnpacsport ToolButton
+        MoveScaled(37,17,3,3)
+        Picture = Picture["icon:/small/apply"]
+      }
+      { Label71 Label
+        MoveScaled(13,5,8,3)
+        Border = Border.Plain
+        Text = ("Host")
+      }
+      { Label72 Label
+        MoveScaled(13,21,8,3)
+        Border = Border.Plain
+        Text = ("C-Find")
+      }
+      { cmbpacsfind ComboBox
+        MoveScaled(22,21,14,3)
+      }
+      { btnpacsfind ToolButton
+        MoveScaled(37,21,3,3)
+        Picture = Picture["icon:/small/apply"]
+      }
+      { Label73 Label
+        MoveScaled(13,25,8,3)
+        Border = Border.Plain
+        Text = ("C-Get")
+      }
+      { cmbpacsget ComboBox
+        MoveScaled(22,25,14,3)
+      }
+      { btnpacsget ToolButton
+        MoveScaled(37,25,3,3)
+        Picture = Picture["icon:/small/apply"]
+      }
+      { cmbpacname ListBox
+        MoveScaled(1,1,11,44)
+      }
+      { Panel3 Frame
+        MoveScaled(45,17,27,15)
+        Text = ("HTTP Server")
+        Alignment = Align.Left
+        { txtorthancport TextBox
+          MoveScaled(7,3,14,3)
+          ToolTip = ("PACS Connection Port")
+        }
+        { btnorthancport ToolButton
+          MoveScaled(22,3,3,3)
+          Picture = Picture["icon:/small/apply"]
+        }
+        { Label74 Label
+          MoveScaled(0,7,6,3)
+          Border = Border.Plain
+          Text = ("User")
+        }
+        { txtpacsuser TextBox
+          MoveScaled(7,7,14,3)
+          Password = True
+        }
+        { btnpacsuser ToolButton
+          MoveScaled(22,7,3,3)
+          Picture = Picture["icon:/small/apply"]
+        }
+        { Label75 Label
+          MoveScaled(0,11,6,3)
+          Border = Border.Plain
+          Text = ("Pass")
+        }
+        { btnpacspass ToolButton
+          MoveScaled(22,11,3,3)
+          Picture = Picture["icon:/small/apply"]
+        }
+        { txtpacspass TextBox
+          MoveScaled(7,11,14,3)
+          Password = True
+        }
+        { Label76 Label
+          MoveScaled(0,3,6,3)
+          Border = Border.Plain
+          Text = ("Port")
+        }
+      }
+      { Label77 Label
+        MoveScaled(13,29,8,3)
+        Border = Border.Plain
+        Text = ("SSL")
+      }
+      { cmbpacsssl ComboBox
+        MoveScaled(22,29,14,3)
+      }
+      { btnpacsssl ToolButton
+        MoveScaled(37,29,3,3)
+        Picture = Picture["icon:/small/apply"]
+      }
+      { txtpacsAET TextBox
+        MoveScaled(22,13,24,3)
+        ToolTip = ("PACS AE Title")
+      }
+      { Label78 Label
+        MoveScaled(13,13,8,3)
+        Border = Border.Plain
+        Text = ("AE Title")
+      }
+      { Label79 Label
+        MoveScaled(13,1,8,3)
+        Border = Border.Plain
+        Text = ("Name")
+      }
+      { txtpacsname TextBox
+        MoveScaled(22,1,24,3)
+        ToolTip = ("PACS Host/IP")
+      }
+      { btnpacsname ToolButton
+        MoveScaled(47,1,3,3)
+        Picture = Picture["icon:/small/apply"]
+      }
+      { Label117 Label
+        MoveScaled(13,9,8,3)
+        Border = Border.Plain
+        Text = ("Public")
+      }
+      { txtpacspublic TextBox
+        MoveScaled(22,9,24,3)
+        ToolTip = ("PACS Host/IP")
+      }
+      { btnpacspublic ToolButton
+        MoveScaled(47,9,3,3)
+        Picture = Picture["icon:/small/apply"]
+      }
+    }
+    Index = 10
+    Text = ("Models")
+    { cmbaimodel ListBox
+      MoveScaled(1,1,14,48)
+    }
+    { txtaimodelhost TextBox
+      MoveScaled(25,13,50,3)
+    }
+    { Label80 Label
+      MoveScaled(16,13,8,3)
+      Border = Border.Plain
+      Text = ("URL")
+    }
+    { Label81 Label
+      MoveScaled(16,1,8,3)
+      Border = Border.Plain
+      Text = ("Name")
+    }
+    { Label82 Label
+      MoveScaled(16,17,8,3)
+      Border = Border.Plain
+      Text = ("String")
+    }
+    { txtaistrargs TextArea
+      MoveScaled(25,17,50,11)
+      ToolTip = ("Variables separated by semicolon (;)")
+      Wrap = True
+    }
+    { Label83 Label
+      MoveScaled(16,5,8,3)
+      Border = Border.Plain
+      Text = ("Role")
+    }
+    { cmbaimodelrole ComboBox
+      MoveScaled(25,5,24,3)
+      Sorted = True
+    }
+    { Label84 Label
+      MoveScaled(16,9,8,3)
+      Border = Border.Plain
+      Text = ("Shell")
+    }
+    { cmbaishell ComboBox
+      MoveScaled(25,9,24,3)
+    }
+    { btnaimodelname Button
+      MoveScaled(65,1,12,3)
+      Text = ("Save")
+      Picture = Picture["icon:/small/apply"]
+    }
+    { btnairefresh ToolButton
+      MoveScaled(50,1,3,3)
+      Picture = Picture["icon:/small/refresh"]
+    }
+    { txtaimodelname ComboBox
+      MoveScaled(25,1,24,3)
+      Sorted = True
+    }
+    { Label85 Label
+      MoveScaled(16,29,8,3)
+      Border = Border.Plain
+      Text = ("Number")
+    }
+    { txtainumargs TextArea
+      MoveScaled(25,29,50,11)
+      ToolTip = ("Variables separated by semicolon (;)")
+      Wrap = True
+    }
+    { btnaiclear ToolButton
+      MoveScaled(61,1,3,3)
+      Picture = Picture["icon:/small/clear"]
     }
     Index = 0
   }

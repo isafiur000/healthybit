@@ -71,7 +71,7 @@ Private Sub ShowPatHistory(sType As String)
 
   Dim xcomplAr As String[]
 
-  xcomplAr = modPatPatho.ShowSelectedHistoryUser($encid, sType)
+  xcomplAr = modPatPatho.ShowSelectedHistoryUser($encid, sType, $patDepart)
   If sType = "General Complaints" Then
     If xcomplAr And If xcomplAr.Count Then
       txtcomplnt.RichText = xcomplAr[0]

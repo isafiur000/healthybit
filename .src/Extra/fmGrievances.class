@@ -1,0 +1,133 @@
+' Gambas class file
+
+Private $rData As Result
+Private $aMyFields As String[]
+
+Public Sub Form_Open()
+
+  modGeneralMain.ArrangeEmbedForms(Me, Panel1, "Vertical")
+  Me.Icon = Picture[modGeneralMain.$strLogo]
+  dtselect.Value = Now()
+  rbnew.Value = True
+
+End
+
+Public Sub Form_Close()
+
+  modGeneralMain.RecordFormExit(Me)
+
+End
+
+Public Sub btnrefresh_Click()
+
+  ShowMessageGrid()
+
+End
+
+Private Sub ShowMessageGrid()
+
+  Dim sql As String
+  Dim xstr As String
+  Dim xstr1 As String
+
+  If rbnew.Value = True Then
+    xstr = db.Subst(" and fldstatus=&1", "New")
+    xstr1 = db.Subst("fldstatus=&1", "New")
+  Else If rbold.Value = True Then
+    xstr = db.Subst(" and fldstatus=&1", "Solved")
+    xstr1 = db.Subst("fldstatus=&1", "Solved")
+  Endif
+  If chkdate.Value = True Then
+    sql = "select fldid,fldtime,fldstatus,fldpatientval,fldpatientval,fldptcontact,fldgrievance,fldid,fldresponse,fldrespuserid,fldresptime,fldrespcomp from tblgrievances where fldtime>=&1 and fldtime<=&2" & xstr                      ''
+    $rData = modDatabase.$myConn.Exec(sql, modDate.StartSqlDate(dtselect.Value), modDate.EndSqlDate(dtselect.Value))
+  Else
+    If modBasic.$SQLDateRange = "Disable" Then
+      sql = "select fldid,fldtime,fldstatus,fldpatientval,fldpatientval,fldptcontact,fldgrievance,fldid,fldresponse,fldrespuserid,fldresptime,fldrespcomp from tblgrievances where " & xstr1
+      $rData = modDatabase.$myConn.Exec(sql, modDate.StartSqlDate(Now()), modDate.EndSqlDate(Now()))
+    Else
+      sql = "select fldid,fldtime,fldstatus,fldpatientval,fldpatientval,fldptcontact,fldgrievance,fldid,fldresponse,fldrespuserid,fldresptime,fldrespcomp from tblgrievances where fldtime>=&1 and fldtime<=&2" & xstr                    ''
+      $rData = modDatabase.$myConn.Exec(sql, modDate.StartSqlDate(DateAdd(dtselect.Value, gb.Day, 0 - 365)), modDate.EndSqlDate(dtselect.Value))
+    Endif
+  Endif
+
+  $aMyFields = New String[]
+  modGridView.ReadSmallData(GridView1, $rData, $aMyFields)
+  With GridView1
+    .Columns[0].Width = 1
+    .Columns[1].Width = 150 * modBasic.$AppWidthRatio
+    .Columns[2].Width = 75 * modBasic.$AppWidthRatio
+    .Columns[3].Width = 125 * modBasic.$AppWidthRatio
+    .Columns[4].Width = 250 * modBasic.$AppWidthRatio
+    .Columns[5].Width = 100 * modBasic.$AppWidthRatio
+    .Columns[6].Width = 350
+    .Columns[7].Width = 1
+    .Columns[8].Width = 350
+    .Columns[9].Width = 100 * modBasic.$AppWidthRatio
+    .Columns[10].Width = 150 * modBasic.$AppWidthRatio
+    .Columns[11].Width = 100 * modBasic.$AppWidthRatio
+
+    .Columns[1].Text = "DateTime"
+    .Columns[2].Text = "Status"
+    .Columns[3].Text = "PatientID"
+    .Columns[4].Text = "Patient Name"
+    .Columns[5].Text = "Contact"
+    .Columns[6].Text = "Grievance"
+    .Columns[8].Text = "Response"
+    .Columns[9].Text = "User"
+    .Columns[10].Text = "Time"
+    .Columns[11].Text = "Comp"
+  End With
+
+End
+
+Public Sub GridView1_Data(Row As Integer, Column As Integer)
+
+  $rData.MoveTo(Row)
+  modGeneralMain.GridViewDecoration(GridView1, Row)
+  If Column = 1 Then
+    GridView1.Data.Text = modReportVar.GetDateTimeReport($rData[$aMyFields[Column]], gb.GeneralDate)
+  Else If Column = 4 Then
+    GridView1.Data.Text = modPatient.PatientFullNameByPatID($rData[$aMyFields[Column]])
+  Else If Column = 10 Then
+    GridView1.Data.Text = modReportVar.GetDateTimeReport($rData[$aMyFields[Column]], gb.GeneralDate)
+  Else
+    GridView1.Data.Text = $rData[$aMyFields[Column]]
+  Endif
+
+End
+
+Public Sub GridView1_Click()
+
+  If GridView1.Rows.Selection.Count Then
+    txtmessid.Value = GridView1[GridView1.Row, 0].Text
+    txtmessage.Text = GridView1[GridView1.Row, 6].Text
+    txtresponse.Text = GridView1[GridView1.Row, 8].Text
+    lblrespondant.Text = GridView1[GridView1.Row, 9].Text
+    If lblrespondant.Text Then
+      btnsave.Enabled = False
+    Else
+      btnsave.Enabled = True
+    Endif
+  Endif
+
+End
+
+Public Sub btnsave_Click()
+
+  Dim res As Result
+
+  If txtmessid.Value Then
+    res = modDatabase.$myConn.Edit("tblgrievances", "fldid=&1 and fldrespuserid IS NULL", txtmessid.Value)
+    res["fldresponse"] = txtresponse.Text
+    res["fldstatus"] = "Solved"
+    res["fldrespuserid"] = modBasic.$lbluser
+    res["fldresptime"] = Now()
+    res["fldrespcomp"] = modBasic.$compID
+    res.Update
+    ShowMessageGrid()
+    txtresponse.Text = ""
+    Balloon.Info(("Data saved"), btnsave)
+    Balloon.Delay = modBasic.$BalloonDelay
+  Endif
+
+End

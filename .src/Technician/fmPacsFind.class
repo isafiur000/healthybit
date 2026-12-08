@@ -22,7 +22,7 @@ End
 Public Sub Form_Open()
 
   modGeneralMain.ArrangeFormCentre(Me, "False")
-  cmbserver.List = modMisc.GetPacsServerList()
+  cmbserver.List = modPACS.GetPacsServerList()
   If MMain.$SISHAppMode = "HIS" Then
     cmbserver.Add("REPO")
   Endif
@@ -98,9 +98,9 @@ Private Sub ShowPacsData()
     Else
       MMain.InitialAppMode()
       modPACS.GetPacsSetting(cmbserver.Text)
-      $sFind = modSettings.ShowSettingFromFIle(cmbserver.Text & "/" & "FindCommand")
-      $sGet = modSettings.ShowSettingFromFIle(cmbserver.Text & "/" & "GetCommand")
-      $ssL = modSettings.ShowSettingFromFIle(cmbserver.Text & "/" & "UseSSL")
+      $sFind = modPACS.$sFindCmd
+      $sGet = modPACS.$sGetCmd
+      $ssL = modPACS.$sUseSSL
     Endif
 
     If modPACS.$sNode Then

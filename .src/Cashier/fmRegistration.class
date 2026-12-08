@@ -2236,6 +2236,7 @@ Public Sub btngetfileno_Click()
 
   If txtbookingid.Text Then
     If rbstaff.Value = True Then
+      pnlnatid.Visible = False
       If modBasic.$RegistStaffFormat = "PAHS" Then
         GetPatientPAHSStaff(Trim(txtbookingid.Text))
       Else If modBasic.$RegistStaffFormat = "NPH" Then
@@ -2256,6 +2257,7 @@ Public Sub btngetfileno_Click()
       Endif
 
     Else If rbsocial.Value = True Then
+      pnlnatid.Visible = False
       GetPatientFromSocial(Trim(txtbookingid.Text))
       If cmbdisctype.Text Then
         cmbdisctype.Enabled = False
@@ -2268,6 +2270,11 @@ Public Sub btngetfileno_Click()
       Endif
 
     Else If rbnhis.Value = True Then
+      If modBasic.$IMISNatIdURL Then
+        pnlnatid.Visible = True
+      Else
+        pnlnatid.Visible = False
+      Endif
       If chkinfant.Value = True Then
         txtpatno.Text = modPatient.GetInfantPatNoByHospCode(Trim(txtbookingid.Text))
       Else
@@ -2298,6 +2305,7 @@ Public Sub btngetfileno_Click()
       Endif
 
     Else If rbssf.Value = True Then
+      pnlnatid.Visible = False
       txtpatno.Text = modPatient.GetPatientNoByHospCode(Trim(txtbookingid.Text))
       If Not txtpatno.Text Then
         If modBasic.$RegistDataRepo = "Yes" Then
@@ -2324,9 +2332,11 @@ Public Sub btngetfileno_Click()
       Endif
 
     Else If rbbook.Value = True Then
+      pnlnatid.Visible = False
       GetPatientFromBookID(Trim(txtbookingid.Text))
 
     Else
+      pnlnatid.Visible = False
       If MMain.$CustomFormat = "Patan" Then
         txtpatno.Text = modPatient.GetPatientNoByFileNo(Trim(txtbookingid.Text))
       Else
@@ -2515,6 +2525,7 @@ Private Sub GetIMISDataAPI(xfile As String)
   Dim xdistrict As String
   Dim xfirserv As String
   Dim ximage As String
+  Dim xnatid As String
 
   Dim xPolicy As String
   Dim xexpdate As Date
@@ -2557,6 +2568,7 @@ Private Sub GetIMISDataAPI(xfile As String)
     xdob = hCform.GetPatientDateBirth()
     xdistrict = hCform.GetPatientDistrict()
     xfirserv = hCform.GetPatientFirstService()
+    xnatid = hCform.GetPatientNationalID()
     ximage = hCform.GetPatientImage()
 
     If xname Then
@@ -2655,7 +2667,10 @@ Private Sub GetIMISDataAPI(xfile As String)
     Endif
 
     If xname Then
-      xmessage = "<h1>" & xname & modString.HTMLBlankSpace(1) & xsurname & "</h1>"
+      xmessage = "<h2>" & xname & modString.HTMLBlankSpace(1) & xsurname & "</h2>"
+      If xnatid Then
+        xmessage = xmessage & "<b>National ID : </b>" & xnatid
+      Endif
 
       If xallow1 = False And If aPolicy Then
         xmessage = xmessage & "<br><b>" & aPolicy & " Expired</b>"
@@ -2712,6 +2727,14 @@ Private Sub GetIMISDataAPI(xfile As String)
           If xdistrict Then
             cmbdistrict.Text = xdistrict
           Endif
+          If xnatid Then
+            txtnatid.Text = xnatid
+            txtnatid.ReadOnly = True
+            btnnatupdate.Enabled = False
+          Else
+            txtnatid.ReadOnly = False
+            btnnatupdate.Enabled = True
+          Endif
 
           $APISelect = xPolicy
           $ValidExpiry = xexpdate
@@ -2746,6 +2769,14 @@ Private Sub GetIMISDataAPI(xfile As String)
           modDateSub.DateToYearandMonth(dtdobmain.Value, txtyears, txtmonths, btnyear, btnmon)
           If xdistrict Then
             cmbdistrict.Text = xdistrict
+          Endif
+          If xnatid Then
+            txtnatid.Text = xnatid
+            txtnatid.ReadOnly = True
+            btnnatupdate.Enabled = False
+          Else
+            txtnatid.ReadOnly = False
+            btnnatupdate.Enabled = True
           Endif
 
           $APISelect = xPolicy
@@ -3547,6 +3578,21 @@ Public Sub mnuscandocs_Click()
 
   If txtpatno.Text Then
     modPatReports.GetArchiveReportResult("Scanned Images", Trim(txtpatno.Text))
+  Endif
+
+End
+
+Public Sub btnnatupdate_Click()
+
+  Dim hForm As CimisAPINatID
+  Dim xmsg As String
+
+  If txtpatcode.Text And If txtnatid.Text Then
+    hForm = New CimisAPINatID(txtpatcode.Text, txtnatid.Text)
+    xmsg = hForm.GetAPIOutput()
+    If xmsg Then
+      Message.Info(xmsg, "OK")
+    Endif
   Endif
 
 End

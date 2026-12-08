@@ -104,28 +104,34 @@ Public Sub GridView1_Click()
   Dim sql As String
 
   If GridView1.Rows.Count > 0 Then
+    MessageView1.Close()
     chkpass.Enabled = False
     txtpassword.Password = True
     sql = "select fldpatientval,fldpass,fldfromdate,fldtodate,fldstatus,fldusercode from tblpatientpass where fldpatientval=&1"                        ''
     res = modDatabase.$myConn.Exec(sql, GridView1[GridView1.Row, 0].Text)
-    txtuserid.Text = res["fldpatientval"]
-    txtpassword.Text = modPassword.DecryptSimple(res["fldpass"])
-    dtfrom.Value = res["fldfromdate"]
-    dtto.Value = res["fldtodate"]
-    cmbusertype.Text = res["fldusercode"]
-    cmbstatus.Text = res["fldstatus"]
-    If cmbusertype.Text = "Encounter" Then
-      txtfullname.Text = modPatient.GetPatientNameByEnc(Trim(txtuserid.Text))
-      txtgender.Text = modPatient.GetPatientSex(Trim(txtuserid.Text))
-      txtcontact.Text = modPatient.GetPatientContactByEnc(Trim(txtuserid.Text))
-    Else
-      txtfullname.Text = modPatient.PatientFullNameByPatID(Trim(txtuserid.Text))
-      txtgender.Text = modPatient.PatientGenderByPatNo(Trim(txtuserid.Text))
-      txtcontact.Text = modPatient.GetPatientContactByPatNo(Trim(txtuserid.Text))
-    Endif
+    If res.Available Then
+      txtuserid.Text = res["fldpatientval"]
+      txtpassword.Text = modPassword.DecryptSimple(res["fldpass"])
+      dtfrom.Value = res["fldfromdate"]
+      dtto.Value = res["fldtodate"]
+      cmbusertype.Text = res["fldusercode"]
+      cmbstatus.Text = res["fldstatus"]
+      If cmbusertype.Text = "Encounter" Then
+        txtfullname.Text = modPatient.GetPatientNameByEnc(Trim(txtuserid.Text))
+        txtgender.Text = modPatient.GetPatientSex(Trim(txtuserid.Text))
+        txtcontact.Text = modPatient.GetPatientContactByEnc(Trim(txtuserid.Text))
+      Else
+        txtfullname.Text = modPatient.PatientFullNameByPatID(Trim(txtuserid.Text))
+        txtgender.Text = modPatient.PatientGenderByPatNo(Trim(txtuserid.Text))
+        txtcontact.Text = modPatient.GetPatientContactByPatNo(Trim(txtuserid.Text))
+        If modPatient.SearchPatNo(Trim(txtuserid.Text)) = False Then
+          MessageView1.Open("Patient ID Not Available", Picture["icon:/small/info"])
+        Endif
+      Endif
 
-    btnOK.Text = "&Add"
-    btnChange.Text = "&Edit"
+      btnOK.Text = "&Add"
+      btnChange.Text = "&Edit"
+    Endif
   Endif
 
 End

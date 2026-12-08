@@ -716,3 +716,17 @@ Public Sub mnupatientlist_Click()
   Endif
 
 End
+
+Public Sub mnugrievance_Click()
+
+  Dim xPass As String
+
+  xPass = InputPassword("Provide Root Password", "Verification", "")
+  If modPassword.GetSuperVerification(modBasic.$lbluser, xPass) = True Then
+    modWorkSpace.Remove(fmGrievances)
+    modWorkSpace.Add(fmGrievances)
+  Else
+    Message.Info("Incorrect Root Password", ("OK"))
+  Endif
+
+End

@@ -978,6 +978,7 @@ Private Sub ShowIMISParam()
   txtimisrequesturl.Text = modSettings.ShowSettingFromFIle("InsuranceMain/ClaimURL")
   txtimisvalidateurl.Text = modSettings.ShowSettingFromFIle("InsuranceMain/ValidationURL")
   txtimisreturnurl.Text = modSettings.ShowSettingFromFIle("InsuranceMain/ReturnURL")
+  txtimisnatidurl.Text = modSettings.ShowSettingFromFIle("InsuranceMain/NationalIdURL")
 
   txtimishospuu.Text = modSettings.ShowSettingFromFIle("InsuranceMain/HospitalUUID")
   txtimisadminuu.Text = modSettings.ShowSettingFromFIle("InsuranceMain/ClaimAdminUUID")
@@ -1102,6 +1103,15 @@ Public Sub btnimisreturnurl_Click()
   modSettings.SaveSettingsToFile("InsuranceMain/ReturnURL", txtimisreturnurl.Text)
   modBasic.$IMISReturnURL = txtimisreturnurl.Text
   Balloon.Info(("Information saved"), btnimisreturnurl)
+  Balloon.Delay = modBasic.$BalloonDelay
+
+End
+
+Public Sub btnimisnatidurl_Click()
+
+  modSettings.SaveSettingsToFile("InsuranceMain/NationalIdURL", txtimisnatidurl.Text)
+  modBasic.$IMISNatIdURL = txtimisnatidurl.Text
+  Balloon.Info(("Information saved"), btnimisnatidurl)
   Balloon.Delay = modBasic.$BalloonDelay
 
 End
