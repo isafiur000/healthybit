@@ -57,6 +57,9 @@ Public Sub Form_Open()
   cmbnumtotext.List = ["number", "num2words"]
   cmbpfgcompres.List = ["imagemagick", "ghostscript"]
 
+  cmbDHssucert.List = ["Enable", "Disable"]
+  cmbDHssuquote.List = ["Yes", "No"]
+
   cmbmohocert.List = ["Enable", "Disable"]
 
   BarCodeReader()
@@ -85,6 +88,7 @@ Public Sub Form_Open()
   SHowPDFSetting()
 
   ShowBipannaSetting()
+  ShowDHIssuAPI()
   ShowDashboard()
 
 End
@@ -1991,6 +1995,86 @@ Public Sub btnmohpagent_Click()
 
   modSettings.SaveSettingsToFile("MoHPDashboard/UserAgent", txtmohoagent.Text)
   Balloon.Info(("Information saved"), btnmohpagent)
+  Balloon.Delay = modBasic.$BalloonDelay
+
+End
+
+''------------------------- SSU DHIS ---------------------------------------
+Private Sub ShowDHIssuAPI()
+
+  txtDHssuURL.Text = modSettings.ShowSettingFromFIle("SocialDHIS/URL")
+  If modSettings.ShowSettingFromFIle("SocialDHIS/UserName") Then
+    txtDHssuuser.Text = UnBase64(modSettings.ShowSettingFromFIle("SocialDHIS/UserName"))
+  Endif
+  If modSettings.ShowSettingFromFIle("SocialDHIS/Password") Then
+    txtDHssupass.Text = UnBase64(modSettings.ShowSettingFromFIle("SocialDHIS/Password"))
+  Endif
+  cmbDHssucert.Text = modSettings.ShowSettingFromFIle("SocialDHIS/CACertificate")
+  cmbDHssuquote.Text = modSettings.ShowSettingFromFIle("SocialDHIS/QuotePass")
+  txtDHssuagent.Text = modSettings.ShowSettingFromFIle("SocialDHIS/UserAgent")
+  txtDHssuorgunit.Text = modSettings.ShowSettingFromFIle("SocialDHIS/orgUnit")
+
+End
+
+Public Sub btnDHssuurl_Click()
+
+  modSettings.SaveSettingsToFile("SocialDHIS/URL", txtDHssuURL.Text)
+  modBasic.$DHSocialURL = txtDHssuURL.Text
+  Balloon.Info(("Information saved"), btnDHssuurl)
+  Balloon.Delay = modBasic.$BalloonDelay
+
+End
+
+Public Sub btnDHssuuser_Click()
+
+  modSettings.SaveSettingsToFile("SocialDHIS/UserName", Base64(txtDHssuuser.Text))
+  modBasic.$DHSocialUser = txtDHssuuser.Text
+  Balloon.Info(("Information saved"), btnDHssuuser)
+  Balloon.Delay = modBasic.$BalloonDelay
+
+End
+
+Public Sub btnDHssupass_Click()
+
+  modSettings.SaveSettingsToFile("SocialDHIS/Password", Base64(txtDHssupass.Text))
+  modBasic.$DHSocialPass = txtDHssupass.Text
+  Balloon.Info(("Information saved"), btnDHssupass)
+  Balloon.Delay = modBasic.$BalloonDelay
+
+End
+
+Public Sub btnDHssucert_Click()
+
+  modSettings.SaveSettingsToFile("SocialDHIS/CACertificate", cmbDHssucert.Text)
+  modBasic.$DHSocialCert = cmbDHssucert.Text
+  Balloon.Info(("Information saved"), btnDHssucert)
+  Balloon.Delay = modBasic.$BalloonDelay
+
+End
+
+Public Sub btnDHssuquote_Click()
+
+  modSettings.SaveSettingsToFile("SocialDHIS/QuotePass", cmbDHssuquote.Text)
+  modBasic.$DHSocialQuote = cmbDHssuquote.Text
+  Balloon.Info(("Information saved"), btnDHssuquote)
+  Balloon.Delay = modBasic.$BalloonDelay
+
+End
+
+Public Sub btnDHssuagent_Click()
+
+  modSettings.SaveSettingsToFile("SocialDHIS/UserAgent", txtDHssuagent.Text)
+  modBasic.$DHSocialAgent = txtDHssuagent.Text
+  Balloon.Info(("Information saved"), btnDHssuagent)
+  Balloon.Delay = modBasic.$BalloonDelay
+
+End
+
+Public Sub btnDHssuorgunit_Click()
+
+  modSettings.SaveSettingsToFile("SocialDHIS/orgUnit", txtDHssuorgunit.Text)
+  modBasic.$DHSocialorgUnit = txtDHssuorgunit.Text
+  Balloon.Info(("Information saved"), btnDHssuorgunit)
   Balloon.Delay = modBasic.$BalloonDelay
 
 End

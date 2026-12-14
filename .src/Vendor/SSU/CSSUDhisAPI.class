@@ -1,0 +1,154 @@
+' Gambas class file
+
+Private $xAuthString As String
+
+Private $encid As String
+Private $sEntity As String
+Private $sOrgUnit As String
+
+Private $SSUTransFile As String = modHelpVariable.$docsDirectory &/ "ssu_dhis.txt"
+
+Public Sub _new(encid As String)
+
+  $encid = encid
+  $sEntity = "Ut2Kf7ToYgj"
+  $sOrgUnit = modBasic.$DHSocialorgUnit
+
+End
+
+Private Sub SetAuthentication()
+
+  If modBasic.$DHSocialQuote = "Yes" Then
+    $xAuthString = "'" & modBasic.$DHSocialUser & ":" & modBasic.$DHSocialPass & "'"
+  Else
+    $xAuthString = modBasic.$DHSocialUser & ":" & modBasic.$DHSocialPass
+  Endif
+
+End
+
+Public Function UploadOutput() As String
+
+  Dim acmd As String
+  Dim xurl As String
+  Dim xcont As String
+  Dim xhead As String
+
+  Dim xauth As String
+  Dim imgPath As String
+  Dim xpatout As String
+
+  imgPath = GetFinalDataFile()
+  SetAuthentication()
+  ' xauth = $xAuthString
+  xauth = "Authorization: Basic " & Base64($xAuthString)
+
+  xurl = modBasic.$DHSocialURL
+  xcont = "Content-Type: application/json"
+
+  xhead = Space(1)
+  If modBasic.$DHSocialCert = "Disable" Then
+    xhead = xhead & "-k" & Space(1)
+  Endif
+  If modBasic.$DHSocialAgent Then
+    xhead = xhead & "-A " & modBasic.$DHSocialAgent & Space(1)
+  Endif
+
+  ' acmd = "curl" & xhead & "-u " & xauth & " -H " & Quote(xcont) & " -d @" & imgPath & " -X POST " & xurl
+  acmd = "curl" & xhead & "-H " & Quote(xauth) & " -H " & Quote(xcont) & " -d @" & imgPath & " -X POST " & xurl
+  modBasic.DebugAPIString(Replace("Execute " & acmd, $xAuthString, "****"))
+  Shell acmd To xpatout
+  modBasic.DebugAPIString("Response: " & xpatout)
+
+  Return xpatout
+
+End
+
+Private Function GetFinalDataFile() As String
+
+  Dim xFinColl As Collection
+  Dim xFile As String
+
+  xFinColl = New Collection
+  xFinColl.Add(GetTrackedEntities(), "trackedEntities")
+
+  xFile = Temp() & ".json"
+  File.Save(xFile, JSON.Encode(xFinColl))
+
+  Return xFile
+
+End
+
+Private Function GetTrackedEntities() As Variant[]
+
+  Dim xTrackVar As Variant[]
+  Dim xTrackColl As Collection
+  Dim yTrackVar As Variant[]
+  Dim yTrackColl As Collection
+
+  Dim xFixColl As Collection
+  Dim PatData As Collection
+
+  ''Tracked entities
+  xTrackVar = New Variant[]
+  xTrackColl = New Collection
+  xTrackColl.Add(Null, "trackedEntity")
+  xTrackColl.Add($sEntity, "trackedEntityType")
+  xTrackColl.Add($sOrgUnit, "orgUnit")
+
+  yTrackVar = New Variant[]
+  xFixColl = modSsuDhis.GetSSUPatientParams()
+  modPatient.GetPatientDataColl($encid, modDatabase.$myConn)
+  PatData = modPatient.$PatProfileData[$encid]
+
+  ''Name
+  yTrackColl = New Collection
+  yTrackColl.Add(xFixColl["fldptnamefir"], "attribute")
+  yTrackColl.Add(PatData["fldptnamefir"], "value")
+  yTrackVar.Add(yTrackColl)
+  ''Surname
+  yTrackColl = New Collection
+  yTrackColl.Add(xFixColl["fldptnamelast"], "attribute")
+  yTrackColl.Add(PatData["fldptnamelast"], "value")
+  yTrackVar.Add(yTrackColl)
+  ''Date of birth
+  yTrackColl = New Collection
+  yTrackColl.Add(xFixColl["fldptbirday"], "attribute")
+  yTrackColl.Add(Format(PatData["fldptbirday"], "yyyy-mm-dd"), "value")
+  yTrackVar.Add(yTrackColl)
+  ''Gender
+  yTrackColl = New Collection
+  yTrackColl.Add(xFixColl["fldptsex"], "attribute")
+  yTrackColl.Add(modString.GetValueFromCSV(PatData["fldptsex"], $SSUTransFile, 1, 2, ";"), "value")
+  yTrackVar.Add(yTrackColl)
+  ''Ethnicity
+  yTrackColl = New Collection
+  yTrackColl.Add(xFixColl["fldethniccode"], "attribute")
+  yTrackColl.Add(modMisc.GetEthnicCodeString(PatData["fldethniccode"]), "value")
+  yTrackVar.Add(yTrackColl)
+  ''District
+  yTrackColl = New Collection
+  yTrackColl.Add(xFixColl["fldptadddist"], "attribute")
+  yTrackColl.Add(PatData["fldptadddist"], "value")
+  yTrackVar.Add(yTrackColl)
+  ''Municipality
+  yTrackColl = New Collection
+  yTrackColl.Add(xFixColl["fldptaddvill"], "attribute")
+  yTrackColl.Add(PatData["fldptaddvill"], "value")
+  yTrackVar.Add(yTrackColl)
+  ''ward no
+  yTrackColl = New Collection
+  yTrackColl.Add(xFixColl["fldptaddward"], "attribute")
+  yTrackColl.Add(PatData["fldptaddward"], "value")
+  yTrackVar.Add(yTrackColl)
+  ''contact
+  yTrackColl = New Collection
+  yTrackColl.Add(xFixColl["fldptcontact"], "attribute")
+  yTrackColl.Add(PatData["fldptcontact"], "value")
+  yTrackVar.Add(yTrackColl)
+
+  xTrackColl.Add(yTrackVar, "attributes")
+  xTrackVar.Add(xTrackColl)
+
+  Return xTrackVar
+
+End

@@ -50,6 +50,7 @@ End
 Private Sub BipannaFormats()
 
   modBasic.SetBipannaAPI()
+  modBasic.SocialDHISApi()
   cmbbippatask.List = ["Treatment", "Kidney Session", "Billing"]
 
 End
@@ -353,6 +354,23 @@ Private Function GetInvoiceState(xState As Float) As String
   Endif
 
   Return xval
+
+End
+
+Public Sub mnudhisapi_Click()
+
+  Dim hForm As CSSUDhisAPI
+  Dim xmsg As String
+
+  If GridView1.Rows.Selection.Count Then
+    Inc Application.Busy
+    hForm = New CSSUDhisAPI(GridView1[GridView1.Row, 2].Text)
+    xmsg = hForm.UploadOutput()
+    Dec Application.Busy
+    If xmsg Then
+      Message.Info(xmsg, "OK")
+    Endif
+  Endif
 
 End
 

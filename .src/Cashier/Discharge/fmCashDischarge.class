@@ -1365,6 +1365,7 @@ Public Sub mnuchangestate_Click()
         Else
           hPatNewBed = New FmBedNewBillAttach(Trim(txtencid.Text), txtpatlocation.Text, cmbmode.Text, cmbdisctype.Text, cmbledgerac.Text, hPatient.GetCashCreditMode(), Panel10)
         Endif
+        modPatient.$PatProfileData.Remove(Trim(txtencid.Text))
         GetExitBilling()
         ShowNewEntry()
         ShowOldEntry()

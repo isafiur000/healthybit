@@ -2144,21 +2144,34 @@ Private Function GetLabCollection(encid As String, xOrder As String) As Collecti
   aList = $LabList.Copy()
   If aList And If aList.Count Then
     aColl = New Collection
-    res1 = modDatabase.$syConn.Exec("select fldid,fldtestid,fldreportquali from tblpatlabtest where fldencounterval=&1 and (fldstatus=&2 or fldstatus=&3) and fldtestid in(" & modMisc.GetInSyntaxSQL(aList).Join(",") & ") and fldtest_type=&4 ORDER BY fldtime_sample " & xOrder, encid, "Reported", "Verified", "Qualitative")
-    If res1.Available Then
-      For Each res1
-        If aColl.Exist(res1["fldtestid"]) = False Then
-          aColl.Add(modLabTest.GetLabTestValueSubString(res1["fldid"], LabUnit(), True), res1["fldtestid"])
-        Endif
-      Next
-    Endif
-    res2 = modDatabase.$syConn.Exec("select fldid,fldtestid,fldreportquanti from tblpatlabtest where fldencounterval=&1 and (fldstatus=&2 or fldstatus=&3) and fldtestid in(" & modMisc.GetInSyntaxSQL(aList).Join(",") & ") and fldtest_type=&4 ORDER BY fldtime_sample ASC", encid, "Reported", "Verified", "Quantitative")
-    If res2.Available Then
-      For Each res2
-        If aColl.Exist(res2["fldtestid"]) = False Then
-          aColl.Add(modLabTest.GetTestQuantiValueLabID(encid, res2["fldid"], LabUnit()), res2["fldtestid"])
-        Endif
-      Next
+    If rbflag.Value = True Then
+      res1 = modDatabase.$syConn.Exec("select fldid,fldtestid,fldabnormal from tblpatlabtest where fldencounterval=&1 and (fldstatus=&2 or fldstatus=&3) and fldtestid in(" & modMisc.GetInSyntaxSQL(aList).Join(",") & ") ORDER BY fldtime_sample " & xOrder, encid, "Reported", "Verified")
+      If res1.Available Then
+        For Each res1
+          If aColl.Exist(res1["fldtestid"]) = False Then
+            aColl.Add(modMisc.BooleanText(res1["fldabnormal"]), res1["fldtestid"])
+          Endif
+        Next
+      Endif
+
+    Else If rbvalue.Value = True Then
+      res1 = modDatabase.$syConn.Exec("select fldid,fldtestid,fldreportquali from tblpatlabtest where fldencounterval=&1 and (fldstatus=&2 or fldstatus=&3) and fldtestid in(" & modMisc.GetInSyntaxSQL(aList).Join(",") & ") and fldtest_type=&4 ORDER BY fldtime_sample " & xOrder, encid, "Reported", "Verified", "Qualitative")
+      If res1.Available Then
+        For Each res1
+          If aColl.Exist(res1["fldtestid"]) = False Then
+            aColl.Add(modLabTest.GetLabTestValueSubString(res1["fldid"], LabUnit(), True), res1["fldtestid"])
+          Endif
+        Next
+      Endif
+      res2 = modDatabase.$syConn.Exec("select fldid,fldtestid,fldreportquanti from tblpatlabtest where fldencounterval=&1 and (fldstatus=&2 or fldstatus=&3) and fldtestid in(" & modMisc.GetInSyntaxSQL(aList).Join(",") & ") and fldtest_type=&4 ORDER BY fldtime_sample ASC", encid, "Reported", "Verified", "Quantitative")
+      If res2.Available Then
+        For Each res2
+          If aColl.Exist(res2["fldtestid"]) = False Then
+            aColl.Add(modLabTest.GetTestQuantiValueLabID(encid, res2["fldid"], LabUnit()), res2["fldtestid"])
+          Endif
+        Next
+      Endif
+
     Endif
   Endif
 
@@ -2196,21 +2209,34 @@ Private Function GetExamCollection(encid As String, xOrder As String) As Collect
     Next
 
     aColl = New Collection
-    res1 = modDatabase.$syConn.Exec("select fldhead,fldrepquali from tblpatientexam where fldencounterval=&1 and fldsave=&2 and fldhead in(" & aList.Join(",") & ") and fldtype=&3 ORDER BY fldtime " & xOrder, encid, True, "Qualitative")
-    If res1.Available Then
-      For Each res1
-        If aColl.Exist(res1["fldhead"]) = False Then
-          aColl.Add(res1["fldrepquali"], res1["fldhead"])
-        Endif
-      Next
-    Endif
-    res2 = modDatabase.$syConn.Exec("select fldhead,fldrepquanti from tblpatientexam where fldencounterval=&1 and fldsave=&2 and fldhead in(" & aList.Join(",") & ") and fldtype=&3 ORDER BY fldtime " & xOrder, encid, True, "Quantitative")
-    If res2.Available Then
-      For Each res2
-        If aColl.Exist(res2["fldhead"]) = False Then
-          aColl.Add(res2["fldrepquanti"], res2["fldhead"])
-        Endif
-      Next
+    If rbflag.Value = True Then
+      res1 = modDatabase.$syConn.Exec("select fldhead,fldabnormal from tblpatientexam where fldencounterval=&1 and fldsave=&2 and fldhead in(" & aList.Join(",") & ") ORDER BY fldtime " & xOrder, encid, True)
+      If res1.Available Then
+        For Each res1
+          If aColl.Exist(res1["fldhead"]) = False Then
+            aColl.Add(modMisc.BooleanText(res1["fldabnormal"]), res1["fldhead"])
+          Endif
+        Next
+      Endif
+
+    Else If rbflag.Value = True Then
+      res1 = modDatabase.$syConn.Exec("select fldhead,fldrepquali from tblpatientexam where fldencounterval=&1 and fldsave=&2 and fldhead in(" & aList.Join(",") & ") and fldtype=&3 ORDER BY fldtime " & xOrder, encid, True, "Qualitative")
+      If res1.Available Then
+        For Each res1
+          If aColl.Exist(res1["fldhead"]) = False Then
+            aColl.Add(res1["fldrepquali"], res1["fldhead"])
+          Endif
+        Next
+      Endif
+      res2 = modDatabase.$syConn.Exec("select fldhead,fldrepquanti from tblpatientexam where fldencounterval=&1 and fldsave=&2 and fldhead in(" & aList.Join(",") & ") and fldtype=&3 ORDER BY fldtime " & xOrder, encid, True, "Quantitative")
+      If res2.Available Then
+        For Each res2
+          If aColl.Exist(res2["fldhead"]) = False Then
+            aColl.Add(res2["fldrepquanti"], res2["fldhead"])
+          Endif
+        Next
+      Endif
+
     Endif
   Endif
 
