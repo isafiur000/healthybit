@@ -26,7 +26,7 @@ Public Sub Form_Open()
   modGeneralMain.ArrangeFormCentre(Me, "False")
   $ModelLst = modMLModels.GetAIModelsList("text-comparison")
   If modBasic.$CloudAIURL_Gen = "https://api.groq.com/openai/v1/chat/completions" Then
-    cmblanguage.List = modCloudAI.$GroqCloudModels
+    cmblanguage.Text = modBasic.$CloudAIModel_Gen
   Endif
   cmbquestion.List = modControlSub.GetDirectFillresult(modDatabase.$myConn.Exec("select fldquery as col from tblaiquery where fldtype=&1", modHelpVariable.$LogInCategory))
 
@@ -195,8 +195,6 @@ Public Sub btngetlist_Click()
 
   If modBasic.$CloudAIKey Then
     cmblanguage.List = modCloudAI.GetGroqModelList(modBasic.$CloudAIKey)
-  Else
-    cmblanguage.List = modCloudAI.$GroqCloudModels
   Endif
 
 End

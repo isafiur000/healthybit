@@ -8,7 +8,7 @@ Public Sub Form_Open()
   cmbshell.List = ["python", "sh"]
 
   cmbaimodel.List = modMisc.LocalAIModelList()
-  cmbaimodelrole.List = ["voice-to-text", "text-similarity", "text-comparison", "search_diagnosis", "text-correction", "dicom-prediction", "image-comparison"]
+  cmbaimodelrole.List = ["voice-to-text", "text-similarity", "text-comparison", "search_diagnosis", "text-correction", "dicom-prediction", "image-comparison", "lab-recommendation"]
   cmbaishell.List = ["python", "sh"]
 
   DisplayCloudAI()
@@ -44,8 +44,6 @@ Public Sub btnfillAImodel_Click()
   If cmbAIgenurl.Text = "https://api.groq.com/openai/v1/chat/completions" Then
     If txtAIkey.Text Then
       cmbAIgenmodel.List = modCloudAI.GetGroqModelList(txtAIkey.Text)
-    Else
-      cmbAIgenmodel.List = modCloudAI.$GroqCloudModels
     Endif
   Endif
 
@@ -121,7 +119,7 @@ End
 Public Sub btnAIqueryclin_Click()
 
   modSettings.SaveSettingsToFile("CloudAI/Clinic_QueryList", txtAIqueryclin.Text)
-  modBasic.CloudAISettings()
+
   Balloon.Info(("Information saved"), btnAIqueryclin)
   Balloon.Delay = modBasic.$BalloonDelay
 
@@ -130,7 +128,6 @@ End
 Public Sub btnAIquerydrug_Click()
 
   modSettings.SaveSettingsToFile("CloudAI/Medicine_QueryList", txtAIquerydrug.Text)
-  modBasic.CloudAISettings()
   Balloon.Info(("Information saved"), btnAIquerydrug)
   Balloon.Delay = modBasic.$BalloonDelay
 
@@ -189,6 +186,7 @@ Public Sub btnmodelname_Click()
     modSettings.SaveModelSettingToFile(cmbmodel.Text & "/" & "NumArgument", txtnumargs.Text)
     Balloon.Info(("Information saved"), btnmodelname)
     Balloon.Delay = modBasic.$BalloonDelay
+    modMLModels.LoadMLModelsConfig()
   Endif
 
 End
@@ -258,6 +256,7 @@ Public Sub btnaimodelname_Click()
     modSettings.SaveModelSettingToFile(cmbaimodel.Text & "/" & "NumArgument", txtainumargs.Text)
     Balloon.Info(("Information saved"), btnaimodelname)
     Balloon.Delay = modBasic.$BalloonDelay
+    modMLModels.LoadMLModelsConfig()
   Endif
 
 End

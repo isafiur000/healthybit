@@ -82,25 +82,32 @@
       }
     }
     { Panel2 Panel
-      MoveScaled(44,0,70,51)
+      MoveScaled(44,0,72,51)
       Expand = True
       Arrangement = Arrange.Vertical
       { Panel4 Panel
-        MoveScaled(0,0,67,3)
+        MoveScaled(0,0,72,3)
         Arrangement = Arrange.Horizontal
+        { cmbAIyears ComboBox
+          MoveScaled(0,0,14,3)
+        }
+        { Panel13 Panel
+          MoveScaled(15,0,4,3)
+          Expand = True
+        }
         { Slider1 SliderBox
-          MoveScaled(1,0,36,3)
+          MoveScaled(19,0,27,3)
           MinValue = 1
-          MaxValue = 1000
+          MaxValue = 500
           Step = 10
           Value = 100
         }
         { Panel7 Panel
-          MoveScaled(38,0,4,3)
+          MoveScaled(46,0,4,3)
           Expand = True
         }
         { Panel9 Panel
-          MoveScaled(46,0,21,2.75)
+          MoveScaled(50,0,21,2.75)
           Border = Border.Plain
           { rbsi RadioButton
             MoveScaled(0,0,10,2.75)
@@ -113,8 +120,20 @@
           }
         }
       }
+      { Panel12 Panel
+        MoveScaled(0,5,72,3.5)
+        { cmbprompt ComboBox
+          MoveScaled(0,0,60,3)
+          Placeholder = ("AI Prompt")
+        }
+        { btnaskAI Button
+          MoveScaled(61,0,11,3)
+          Text = ("Query")
+          Picture = Picture["icon:/small/question"]
+        }
+      }
       { Panel3 Panel
-        MoveScaled(0,5,70,3)
+        MoveScaled(0,10,70,3)
         Arrangement = Arrange.Horizontal
         { lbldate Label
           MoveScaled(0,0,56,3)

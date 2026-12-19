@@ -244,7 +244,7 @@ Public Sub btnrename_Click()
       Else
         modDBApp.RenameTableMysql(modDatabase.$myConn, "tblpatreport", Trim(txtpatreport.Text))
         Wait
-        modDBTables.CREATEtblpatreport(modDatabase.$myConn)
+        modLogTables.CREATEtblpatreport(modDatabase.$myConn)
         Wait
         xmsg.Add("<b>tblpatreport</b> renamed to " & Trim(txtpatreport.Text))
       Endif

@@ -21,6 +21,8 @@ Public Sub _new(patId As String, sType As String)
   $patId = patId
   $sType = sType
 
+  cmbAIyears.List = ["All Visits", "Two Years", "Curr Visit"]
+  cmbAIyears.Text = "All Visits"
   $xFinList = GetSelectedItemList()
   If Not $xFinList.Count Then
     If $sType = "PatientID" Then

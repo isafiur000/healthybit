@@ -495,6 +495,60 @@ Public Sub mnussfBooking_Click()
 
 End
 
+Public Sub mnussfbookardrec_Click()
+
+  Dim res As Result
+  Dim xinvlst As String[]
+  Dim xinvno As String
+  Dim xdata As String[]
+
+  If txtreference.Text Then
+    xdata = New String[]
+    res = modDatabase.$myConn.Exec("fldextracol,flduserid,SUM(fldditemamt) as fldditemamt from tblpatbilling where fldencounterval=&1 and fldacledger in(select fldacledger from tbldiscount where (fldreference=&2 or fldreference=&3 or fldreference=&4 or fldreference=&5)) and fldsave=&6 and fldprint=&7 and fldextracol not in(select fldbillno from tblpatbillbooking) GROUP BY fldextracol", Trim(txtencid.Text), "Accident SSF", "Medical SSF", "MedExtra SSF", "Critical SSF", True, False)
+    If res.Available Then
+      For Each res
+        xdata.Add(res["fldextracol"] & "|" & res["flduserid"] & "|" & CStr(res["fldditemamt"]))
+      Next
+    Endif
+    xinvlst = GridTriColumn("SSF Booking", xdata)
+    If xinvlst And If xinvlst.Count Then
+      For Each xinvno In xinvlst
+        GetSSFAdvRecepBookingLock(xinvno)
+      Next
+    Endif
+  Endif
+
+End
+
+Private Sub GetSSFAdvRecepBookingLock(sInvoice As String)
+
+  Dim aForm As CssfAPIBooking
+  Dim xmsg As String
+
+  Dim res As Result
+
+  If cmbdisctype.Text = modBasic.$SSFAccident Or If cmbdisctype.Text = modBasic.$SSFMedical Or If cmbdisctype.Text = modBasic.$SSFCritical Then
+    res = modDatabase.$myConn.Exec("select fldencounterval,fldextracol,SUM(fldditemamt) as flditemamt from tblpatbilling where fldextracol=&1 and fldencounterval=&2 and fldacledger in(select fldacledger from tbldiscount where (fldreference=&3 or fldreference=&4 or fldreference=&5 or fldreference=&6)) and fldsave=&7 and fldprint=&8", sInvoice, Trim(txtencid.Text), "Accident SSF", "Medical SSF", "MedExtra SSF", "Critical SSF", True, False)
+    If res.Available And If res["flditemamt"] Then
+
+      Inc Application.Busy
+      aForm = New CssfAPIBooking($xNHISCode, Trim(txtencid.Text), Trim(txtreference.Text), sInvoice, res["flditemamt"])
+      Dec Application.Busy
+      xmsg = aForm.GetAPIErrorOutput()
+      If xmsg Then
+        $MiniCalc = ""
+        If xmsg = "Success" Then
+          modBillings.AddInvoiceBooking(sInvoice)
+        Else
+          Message.Warning("<h3>ERROR IN SSF BOOKING</h3>" & xmsg, "OK")
+        Endif
+      Endif
+
+    Endif
+  Endif
+
+End
+
 Private Sub ServicePackComboBox()
 
   If modBasic.$BillAlterServPackage = "Yes" Then

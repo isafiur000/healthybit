@@ -1101,6 +1101,7 @@ Public Sub txtqty_GotFocus()
     If Not xday Then
       txtday.SetFocus
     Else
+      lblqty.Text = Round(modMedConstant.GetExactQuantityDosing(cmbmedicine.Text, txtdose.Value, cmbfreq.Text, xday), -3)
       txtqty.Value = Ceil(modMedConstant.GetQuantityDosing(cmbmedicine.Text, txtdose.Value, cmbfreq.Text, xday, modBasic.$SalesQTYPack))
     Endif
   Endif

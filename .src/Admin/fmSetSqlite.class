@@ -8,7 +8,7 @@ Public Sub Form_Open()
   cmbtype.List = ["sqlite3", "mysql", "postgresql", "odbc"]
   cmbtype2.List = ["sqlite3", "mysql", "postgresql", "odbc"]
   cmbtype3.List = ["sqlite3", "mysql", "postgresql", "odbc"]
-  cmbtype4.List = ["sqlite3", "mysql", "postgresql", "odbc"]
+  cmbtypesync.List = ["sqlite3", "mysql", "postgresql", "odbc"]
   cmbinterface.List = modApplication.GetNetworkInterfaceList()
   cmbcomp.List = modMisc.CompIDList()
 
@@ -163,6 +163,18 @@ Public Sub btnshow_Click()
     txtpass3.Text = modPassword.DecryptDBPass(ShowSysSettingFromFIleNew("SystemFallback/Password"), chkssl.Value)
     txtport3.Text = ShowSysSettingFromFIleNew("SystemFallback/Port")
 
+    cmbtypelog.Text = ShowSysSettingFromFIleNew("SystemLog/Service")
+    txtserverlog.Text = ShowSysSettingFromFIleNew("SystemLog/Host")
+    txtuserlog.Text = ShowSysSettingFromFIleNew("SystemLog/User")
+    txtpasslog.Text = modPassword.DecryptDBPass(ShowSysSettingFromFIleNew("SystemLog/Password"), chkssl.Value)
+    txtportlog.Text = ShowSysSettingFromFIleNew("SystemLog/Port")
+
+    cmbtypesync.Text = ShowSysSettingFromFIleNew("SystemSync/Service")
+    txtserversync.Text = ShowSysSettingFromFIleNew("SystemSync/Host")
+    txtusersync.Text = ShowSysSettingFromFIleNew("SystemFallback/User")
+    txtpasssync.Text = modPassword.DecryptDBPass(ShowSysSettingFromFIleNew("SystemSync/Password"), chkssl.Value)
+    txtportsync.Text = ShowSysSettingFromFIleNew("SystemSync/Port")
+
     txthospitalname.Text = ShowSysSettingFromFIleNew("Hospital/Hospital")
     txtaddress.Text = ShowSysSettingFromFIleNew("Hospital/Address")
     txtdepartment.Text = ShowSysSettingFromFIleNew("Hospital/Department")
@@ -226,11 +238,17 @@ Public Sub btnshow_Click()
     txtpass3.Text = modPassword.DecryptDBPass(modControlSub.ShowSettingValue(xfile, "SystemFallback/Password"), chkssl.Value)
     txtport3.Text = modControlSub.ShowSettingValue(xfile, "SystemFallback/Port")
 
-    cmbtype4.Text = modControlSub.ShowSettingValue(xfile, "SystemSync/Service")
-    txtserver4.Text = modControlSub.ShowSettingValue(xfile, "SystemSync/Host")
-    txtuser4.Text = modControlSub.ShowSettingValue(xfile, "SystemFallback/User")
-    txtpass4.Text = modPassword.DecryptDBPass(modControlSub.ShowSettingValue(xfile, "SystemSync/Password"), chkssl.Value)
-    txtport4.Text = modControlSub.ShowSettingValue(xfile, "SystemSync/Port")
+    cmbtypelog.Text = modControlSub.ShowSettingValue(xfile, "SystemLog/Service")
+    txtserverlog.Text = modControlSub.ShowSettingValue(xfile, "SystemLog/Host")
+    txtuserlog.Text = modControlSub.ShowSettingValue(xfile, "SystemLog/User")
+    txtpasslog.Text = modPassword.DecryptDBPass(modControlSub.ShowSettingValue(xfile, "SystemLog/Password"), chkssl.Value)
+    txtportlog.Text = modControlSub.ShowSettingValue(xfile, "SystemLog/Port")
+
+    cmbtypesync.Text = modControlSub.ShowSettingValue(xfile, "SystemSync/Service")
+    txtserversync.Text = modControlSub.ShowSettingValue(xfile, "SystemSync/Host")
+    txtusersync.Text = modControlSub.ShowSettingValue(xfile, "SystemFallback/User")
+    txtpasssync.Text = modPassword.DecryptDBPass(modControlSub.ShowSettingValue(xfile, "SystemSync/Password"), chkssl.Value)
+    txtportsync.Text = modControlSub.ShowSettingValue(xfile, "SystemSync/Port")
 
     txthospitalname.Text = modControlSub.ShowSettingValue(xfile, "Hospital/Hospital")
     txtaddress.Text = modControlSub.ShowSettingValue(xfile, "Hospital/Address")
@@ -442,35 +460,69 @@ Public Sub btnnewconn3_Click()
 End
 
 ''-------------------- Sync ---------------------
-Public Sub chkuser4_Click()
+Public Sub chkusersync_Click()
 
-  If chkuser4.Value = True Then
-    txtuser4.Password = False
-  Else If chkuser4.Value = False Then
-    txtuser4.Password = True
+  If chkusersync.Value = True Then
+    txtusersync.Password = False
+  Else If chkusersync.Value = False Then
+    txtusersync.Password = True
   Endif
 
 End
 
-Public Sub chkpass4_Click()
+Public Sub chkpasssync_Click()
 
-  If chkpass4.Value = True Then
-    txtpass4.Password = False
-  Else If chkpass4.Value = False Then
-    txtpass4.Password = True
+  If chkpasssync.Value = True Then
+    txtpasssync.Password = False
+  Else If chkpasssync.Value = False Then
+    txtpasssync.Password = True
   Endif
 
 End
 
-Public Sub btnnewconn4_Click()
+Public Sub btnnewconnsync_Click()
 
   Dim sConn As Connection
 
-  sConn = modDBApp.OpenConnection(cmbtype4.Text, txtserver4.Text, "", txtuser4.Text, txtpass4.text)
+  sConn = modDBApp.OpenConnection(cmbtypesync.Text, txtserversync.Text, "", txtusersync.Text, txtpasssync.text)
   If sConn.Opened = True Then
-    conshow4.Picture = Picture[modMisc.GetGridIcon(False)]
+    conshowsync.Picture = Picture[modMisc.GetGridIcon(False)]
   Else
-    conshow4.Picture = Picture[modMisc.GetGridIcon(True)]
+    conshowsync.Picture = Picture[modMisc.GetGridIcon(True)]
+  Endif
+
+End
+
+''------------------- Log -------------------------
+Public Sub chkuserlog_Click()
+
+  If chkuserlog.Value = True Then
+    txtuserlog.Password = False
+  Else If chkuserlog.Value = False Then
+    txtuserlog.Password = True
+  Endif
+
+End
+
+Public Sub chkpasslog_Click()
+
+  If chkpasslog.Value = True Then
+    txtpasslog.Password = False
+  Else If chkpasslog.Value = False Then
+    txtpasslog.Password = True
+  Endif
+
+End
+
+Public Sub btnnewconnlog_Click()
+
+  Dim sConn As Connection
+
+  sConn = modDBApp.OpenConnection(cmbtypelog.Text, txtserverlog.Text, "", txtuserlog.Text, txtpasslog.text)
+  If sConn.Opened = True Then
+    conshowlog.Picture = Picture[modMisc.GetGridIcon(False)]
+  Else
+    conshowlog.Picture = Picture[modMisc.GetGridIcon(True)]
   Endif
 
 End
@@ -541,11 +593,17 @@ Private Sub UpdateConfFile(dbMain As String, dbLog As String)
     SaveSysSettingsToFile("SystemFallback/Password", modPassword.EncryptDBPass(txtpass3.Text, chkssl.Value))
     SaveSysSettingsToFile("SystemFallback/Port", txtport3.Text)
 
-    SaveSysSettingsToFile("SystemSync/Service", cmbtype4.Text)
-    SaveSysSettingsToFile("SystemSync/Host", txtserver4.Text)
-    SaveSysSettingsToFile("SystemSync/User", txtuser4.Text)
-    SaveSysSettingsToFile("SystemSync/Password", modPassword.EncryptDBPass(txtpass4.Text, chkssl.Value))
-    SaveSysSettingsToFile("SystemSync/Port", txtport4.Text)
+    SaveSysSettingsToFile("SystemLog/Service", cmbtypelog.Text)
+    SaveSysSettingsToFile("SystemLog/Host", txtserverlog.Text)
+    SaveSysSettingsToFile("SystemLog/User", txtuserlog.Text)
+    SaveSysSettingsToFile("SystemLog/Password", modPassword.EncryptDBPass(txtpasslog.Text, chkssl.Value))
+    SaveSysSettingsToFile("SystemLog/Port", txtportlog.Text)
+
+    SaveSysSettingsToFile("SystemSync/Service", cmbtypesync.Text)
+    SaveSysSettingsToFile("SystemSync/Host", txtserversync.Text)
+    SaveSysSettingsToFile("SystemSync/User", txtusersync.Text)
+    SaveSysSettingsToFile("SystemSync/Password", modPassword.EncryptDBPass(txtpasssync.Text, chkssl.Value))
+    SaveSysSettingsToFile("SystemSync/Port", txtportsync.Text)
 
     SaveSysSettingsToFile("LocalFTP/Host", txtlocalhost.Text)
     SaveSysSettingsToFile("LocalFTP/Folder", txtlocalfolder.Text)

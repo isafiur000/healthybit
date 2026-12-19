@@ -22,6 +22,7 @@ Private $aMyFields2 As String[]
 Private $TestList As String[]
 Private $TestListFile As Variant[]
 Private $LabDepartList As String[]
+Private $LabRecommModels As New String[]
 
 Private $tblpatlabtest As String
 Private $tblpatlabsubtest As String
@@ -57,7 +58,7 @@ Public Sub Form_Open()
   ' If Not $BillMode Then
   '   $BillMode = modpatient.GetPatBillingMode($encid)
   ' Endif
-
+  $LabRecommModels = modMLModels.GetAIModelsList("lab-recommendation")
   $bedLocation = modPatient.GetPatientLocation($encid)
   $xFinClear = modNonMedical.GetFinanceClearance($encid)
   GetCategoryList()
@@ -117,6 +118,9 @@ Private Sub GetCategoryList()
 
   xList = New String[]
   xList.Add("All Sections")
+  If $LabRecommModels And If $LabRecommModels.Count Then
+    xList.Add("Recommended")
+  Endif
   asx = modMedicine.GetPathoCategoryList("Test")
   xList.Insert(asx)
   $LabDepartList = xList
@@ -813,6 +817,7 @@ Private Sub LoadActiveTestsList(sDepart As String)
   $TestListFile = New Variant[]
   If sDepart = "All Sections" Then
     res = modDatabase.$myConn.Exec("select fldgroupname,fldtestid from tblgrouptest where fldgroupname in(select flditemname from tblservicecost where (fldgroup=&1 or fldgroup=&2) and fldstatus=&3) ORDER BY fldtestid", $BillMode, "%", "Active")
+  Else If sDepart = "Recommended" Then
   Else
     res = modDatabase.$myConn.Exec("select fldgroupname,fldtestid from tblgrouptest where fldgroupname in(select flditemname from tblservicecost where (fldgroup=&1 or fldgroup=&2) and fldstatus=&3) and fldtestid in(select fldtestid from tbltest where fldcategory=&4) ORDER BY fldtestid", $BillMode, "%", "Active", sDepart)
   Endif

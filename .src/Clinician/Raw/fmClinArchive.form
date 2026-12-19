@@ -61,11 +61,23 @@
       }
     }
     { Panel2 Panel
-      MoveScaled(45,1,71,68)
+      MoveScaled(45,1,71,70)
       Expand = True
       Arrangement = Arrange.Vertical
+      { Panel12 Panel
+        MoveScaled(0,1,72,3.5)
+        { cmbprompt ComboBox
+          MoveScaled(0,0,60,3)
+          Placeholder = ("AI Prompt")
+        }
+        { btnaskAI Button
+          MoveScaled(61,0,11,3)
+          Text = ("Query")
+          Picture = Picture["icon:/small/question"]
+        }
+      }
       { Panel3 Panel
-        MoveScaled(0,1,71,3)
+        MoveScaled(0,5,71,3)
         Arrangement = Arrange.Horizontal
         { lbldate Label
           MoveScaled(0,0,29,3)
@@ -78,7 +90,7 @@
           Picture = Picture["icon:/small/rotate-left"]
         }
         { SliderBox1 SliderBox
-          MoveScaled(35,0,28,3)
+          MoveScaled(35,0,25,3)
           Expand = True
           MinValue = 1
           MaxValue = 1000
@@ -86,13 +98,13 @@
           Value = 100
         }
         { btnright Button
-          MoveScaled(63,0,6,3.5)
+          MoveScaled(60,0,6,3.5)
           Enabled = False
           Picture = Picture["icon:/small/rotate-right"]
         }
       }
       { Panel7 Panel
-        MoveScaled(0,7,71,4)
+        MoveScaled(0,9,71,4)
         { Label1 Label
           MoveScaled(0,0.5,5,3)
           Border = Border.Plain
@@ -109,7 +121,7 @@
         }
       }
       { Panel6 Panel
-        MoveScaled(1,14,60,44)
+        MoveScaled(1,18,60,44)
         Expand = True
         Arrangement = Arrange.Horizontal
         Border = Border.Plain
@@ -132,7 +144,7 @@
         }
       }
       { txtcomment TextArea
-        MoveScaled(1,60,67,5)
+        MoveScaled(1,62,67,5)
       }
     }
   }

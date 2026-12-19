@@ -191,6 +191,7 @@ Private Sub ShowPlanningInitial()
   If xplanAr And If xplanAr.Count Then
     txtplan.RichText = xplanAr[0]
     lblinitialuser.Text = xplanAr[1]
+    txtimpression.Text = xplanAr[2]
   Endif
   If modBasic.$FixAdviceOPOutcome = "Enable" Then
     If lblinitialuser.Text Then
@@ -361,6 +362,7 @@ Public Sub btnshowplan_Click()
     If xplanAr And If xplanAr.Count Then
       txtplan.RichText = xplanAr[0]
       lblinitialuser.Text = xplanAr[1]
+      txtimpression.Text = xplanAr[2]
     Endif
   Endif
 
@@ -2557,7 +2559,7 @@ Public Sub btnplan_Click()
   Endif
 
   If txtplan.Text Then
-    modPatientGeneral.AddPatientParagraph(Trim(txtencid.Text), "Notes", "Initial Planning", txtplan.KeyList.Join(";"), txtplan.RichText, xboolean, txtbedno.Text)
+    modPatientGeneral.AddPatientParagraph(Trim(txtencid.Text), "Notes", "Initial Planning", txtimpression.Text, txtplan.RichText, xboolean, txtbedno.Text)
     btnoutcome.Enabled = True
     Balloon.Info(("Information saved"), btnplan)
     Balloon.Delay = modBasic.$BalloonDelay
