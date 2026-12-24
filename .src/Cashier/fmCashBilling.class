@@ -504,7 +504,7 @@ Public Sub mnussfbookardrec_Click()
 
   If txtreference.Text Then
     xdata = New String[]
-    res = modDatabase.$myConn.Exec("fldextracol,flduserid,SUM(fldditemamt) as fldditemamt from tblpatbilling where fldencounterval=&1 and fldacledger in(select fldacledger from tbldiscount where (fldreference=&2 or fldreference=&3 or fldreference=&4 or fldreference=&5)) and fldsave=&6 and fldprint=&7 and fldextracol not in(select fldbillno from tblpatbillbooking) GROUP BY fldextracol", Trim(txtencid.Text), "Accident SSF", "Medical SSF", "MedExtra SSF", "Critical SSF", True, False)
+    res = modDatabase.$myConn.Exec("select fldextracol,flduserid,SUM(fldditemamt) as fldditemamt from tblpatbilling where fldencounterval=&1 and fldacledger in(select fldacledger from tbldiscount where (fldreference=&2 or fldreference=&3 or fldreference=&4 or fldreference=&5)) and fldsave=&6 and fldprint=&7 and fldextracol not in(select fldbillno from tblpatbillbooking) GROUP BY fldextracol", Trim(txtencid.Text), "Accident SSF", "Medical SSF", "MedExtra SSF", "Critical SSF", True, False)
     If res.Available Then
       For Each res
         xdata.Add(res["fldextracol"] & "|" & res["flduserid"] & "|" & CStr(res["fldditemamt"]))

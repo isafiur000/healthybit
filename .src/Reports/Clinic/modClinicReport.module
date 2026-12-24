@@ -73,7 +73,7 @@ Public Function GetAllRadioTestReport(encid As String) As Collection
   Dim xcateg As String
   Dim rsx As Result
   Dim res As Result
-  Dim xval As String
+  Dim xval As Collection
 
   Dim xColl As Collection
   Dim xVar As Variant[]
@@ -101,8 +101,7 @@ Public Function GetAllRadioTestReport(encid As String) As Collection
         Endif
         If res.Available Then
           For Each res
-            xval = ""
-            xval = modRadioTest.GetRadiobTestValueSubString(res["fldid"], True, encid)
+            xval = modRadioTest.GetRadiobTestValueSubColl(res["fldid"], True, encid)
 
             xColl = New Collection
             xColl.Add(res["fldtestid"], "Variable")
@@ -134,7 +133,7 @@ Public Function GetAllLabTestReport(encid As String, sUnit As String) As Collect
   Dim xcateg As String
   Dim rsx As Result
   Dim res As Result
-  Dim xval As String
+  Dim xval As Collection
 
   Dim xColl As Collection
   Dim xVar As Variant[]
@@ -162,8 +161,7 @@ Public Function GetAllLabTestReport(encid As String, sUnit As String) As Collect
         Endif
         If res.Available Then
           For Each res
-            xval = ""
-            xval = modLabTest.GetLabTestValueSubString(res["fldid"], sUnit, True, "tblpatlabtest", "tblpatlabsubtest")
+            xval = modLabTest.GetLabTestValueSubColl(res["fldid"], sUnit, True, "tblpatlabtest", "tblpatlabsubtest")
 
             xColl = New Collection
             xColl.Add(res["fldtestid"], "Variable")

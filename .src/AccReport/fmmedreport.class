@@ -1464,7 +1464,11 @@ Public Sub btntrans_Click()
           Else
             sCompLst = [cmbcomp.Text]
           Endif
-          xPath = modTransaction.ShowTransectionReport(modDatabase.$syConn, $strType, dtfir.Value, dtlast.Value, sCompLst, sList, cmblocation.Text, cmbvalue.Text, chknullval.Value)
+          If rbsummary.Value = True Then
+            xPath = modTransaction.ShowTransectionReport(modDatabase.$syConn, $strType, dtfir.Value, dtlast.Value, sCompLst, sList, cmblocation.Text, cmbvalue.Text, chknullval.Value, True)
+          Else If rbdetail.Value = True Then
+            xPath = modTransaction.ShowTransectionReport(modDatabase.$syConn, $strType, dtfir.Value, dtlast.Value, sCompLst, sList, cmblocation.Text, cmbvalue.Text, chknullval.Value, False)
+          Endif
         Endif
         Dec Application.Busy
         modControlSub.OpenHTMLPreview("", xPath, "ReportSize")

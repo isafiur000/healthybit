@@ -92,7 +92,7 @@ Private Sub SHowItemList()
     xx = True
   Endif
 
-  $rData = modDatabase.$myConn.Exec("select fldid,flditemtype,fldfromdate,fldtodate,fldcategory,fldstockid,fldmaxcost,fldtotalqty from tbltenderlist where fldsuppname=&1 and fldsav=&2", cmbvendor.Text, xx)                                                                       ''
+  $rData = modDatabase.$myConn.Exec("select fldid,flditemtype,fldfromdate,fldtodate,fldcategory,fldstockid,fldmaxcost,fldtotalqty,fldid,fldstatus from tbltenderlist where fldsuppname=&1 and fldsav=&2", cmbvendor.Text, xx)                                                                       ''
   $aMyFields = New String[]
   modGridView.ReadSmallData(GridView1, $rData, $aMyFields)
   With GridView1
@@ -102,6 +102,8 @@ Private Sub SHowItemList()
     .Columns[5].Text = "Particulars"
     .Columns[6].Text = "MaxCost"
     .Columns[7].Text = "MaxQTY"
+    .Columns[8].Text = "RecvQTY"
+    .Columns[9].Text = "Status"
 
     .Columns[0].Width = 1
     .Columns[1].Width = 1
@@ -111,6 +113,8 @@ Private Sub SHowItemList()
     .Columns[5].Width = 375 * modBasic.$AppWidthRatio
     .Columns[6].Width = 100 * modBasic.$AppWidthRatio
     .Columns[7].Width = 75 * modBasic.$AppWidthRatio
+    .Columns[8].Width = 75 * modBasic.$AppWidthRatio
+    .Columns[9].Width = 100 * modBasic.$AppWidthRatio
   End With
 
 End
@@ -125,11 +129,37 @@ Public Sub GridView1_Data(Row As Integer, Column As Integer)
     GridView1.Data.Text = modReportVar.GetDateTimeReport($rData["fldtodate"], gb.MediumDate)
   Else If Column = 6 Then
     GridView1.Data.Text = modReportVar.GetLocaleNumberFormat($rData["fldmaxcost"], gb.Currency)
+  Else If Column = 8 Then
+    If rbnew.Value Then
+      GridView1.Data.Text = 0
+    Else If rbsaved.Value = True Then
+      GridView1.Data.Text = modStock.GetPurchasedTenderItemQty($rData[$aMyFields[Column]])
+    Endif
   Else
     GridView1.Data.Text = $rData[$aMyFields[Column]]
   Endif
   GridView1.Rows[Row].Height = Max(GridView1.Rows[Row].Height, GridView1.Data.Font.RichTextHeight(GridView1.Data.Text, GridView1.Columns[Column].Width - 5 * modBasic.$AppWidthRatio) + (GridView1.Rows.Height - GridView1.Font.Height))
   GridView1.Data.WordWrap = True
+
+End
+
+Private Function GetReceivedQty(idx As Long) As Float
+
+  Dim rex As Result
+  Dim res As Result
+  Dim xqty As Float
+
+  rex = modDatabase.$myConn.Exec("select flditemtype,fldfromdate,fldtodate,fldcategory,fldstockid,fldsuppname from tbltenderlist where fldid=&1", idx)
+  If rex.Available Then
+    res = modDatabase.$myConn.Exec("select SUM(fldtotalqty) as fldtotalqty from tblpurchase where fldsuppname like &1 and fldtime>=&2 and fldtime<=&3 and fldstockid=&4 and fldsav=&5", rex["fldsuppname"], modDate.StartSqlDate(rex["fldfromdate"]), modDate.EndSqlDate(rex["fldtodate"]), rex["fldstockid"], False)                                     ''
+    If res["fldtotalqty"] Then
+      xqty = res["fldtotalqty"]
+    Else
+      xqty = 0
+    Endif
+  Endif
+
+  Return xqty
 
 End
 
@@ -289,21 +319,47 @@ End
 
 Public Sub GridView1_Menu()
 
-  If rbnew.Value Then
-    mnufile.Popup
-  Endif
+  mnufile.Popup
 
 End
 
 Public Sub mnudel_Click()
 
-  If rbnew.Value Then
-    If GridView1.Rows.Selection.Count > 0 Then
+  Dim res As Result
+
+  If GridView1.Rows.Selection.Count > 0 Then
+    If rbnew.Value Then
       modDatabase.$myConn.Delete("tbltenderlist", "fldid=&1 and fldsav=&2", GridView1[GridView1.Row, 0].Text, False)
       SHowItemList()
       ClearAll()
       Balloon.Delete(("Information deleted"), GridView1)
       Balloon.Delay = modBasic.$BalloonDelay
+    Else If rbsaved.Value = True Then
+      res = modDatabase.$myConn.Edit("tbltenderlist", "fldid=&1 and fldsav=&2", GridView1[GridView1.Row, 0].Text, True)
+      If res.Available Then
+        res["fldstatus"] = "Inactive"
+        res.Update
+        Balloon.Delete(("Information deleted"), GridView1)
+        Balloon.Delay = modBasic.$BalloonDelay
+      Endif
+    Endif
+  Endif
+
+End
+
+Public Sub mnuactivate_Click()
+
+  Dim res As Result
+
+  If rbsaved.Value = True Then
+    If GridView1.Rows.Selection.Count > 0 Then
+      res = modDatabase.$myConn.Edit("tbltenderlist", "fldid=&1 and fldsav=&2", GridView1[GridView1.Row, 0].Text, True)
+      If res.Available Then
+        res["fldstatus"] = "Active"
+        res.Update
+        Balloon.Delete(("Information updated"), GridView1)
+        Balloon.Delay = modBasic.$BalloonDelay
+      Endif
     Endif
   Endif
 
@@ -315,10 +371,13 @@ Public Sub mnusave_Click()
 
   If rbnew.Value Then
     res = modDatabase.$myConn.Edit("tbltenderlist", "fldsuppname=&1 and fldsav=&2", cmbvendor.Text, False)
-    res["fldsav"] = True
-    res["xyz"] = False
-    res.Update
-    SHowItemList()
+    If res.Available Then
+      res["fldstatus"] = "Active"
+      res["fldsav"] = True
+      res["xyz"] = False
+      res.Update
+      SHowItemList()
+    Endif
   Endif
 
 End
@@ -334,7 +393,7 @@ Public Sub btnreport_Click()
   Dim xPath As String
 
   Inc Application.Busy
-  xPath = modHTMLStock.GetTenderListSummary(dtfir.Value, dtlast.Value)
+  xPath = modHTMLStock.GetTenderListSummary()
   Dec Application.Busy
   modControlSub.OpenHTMLPreview("", xPath, "ReportSize")
 

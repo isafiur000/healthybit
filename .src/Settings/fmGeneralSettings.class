@@ -20,6 +20,7 @@ Public Sub btnshowsetting_Click()
   RestrictView()
   PrintingAccess()
   ShowInventoryUserAccess()
+  ShowGeneralInventory()
 
 End
 
@@ -49,6 +50,7 @@ Public Sub Form_Open()
   cmbautorepo.List = ["Enable", "Disable"]
   cmbtwologin.List = ["SMS", "Email", "None"]
   cmbtworoot.List = ["SMS", "Email", "None"]
+  cmblockermode.List = ["Enable", "Disable"]
 
   cmbuppersonal.List = ["DB", "FTP"]
   cmbuppatient.List = ["DB", "FTP"]
@@ -942,6 +944,21 @@ Public Sub btnitempurentry_Click()
   xType = "InventorySaveAccess/PurchaseEntry:Pharmacy"
   hForm = New FmSettingList("Inventory Management List", "Pharmacy List", xType, cmbtarget.Text)
   hForm.ShowModal
+
+End
+
+''---------- other inventory --------------
+Private Sub ShowGeneralInventory()
+
+  cmblockermode.Text = modGlobalSetting.ShowSettingFromDBAny("InventorySetting/EnableLockerMode", cmbtarget.Text)
+
+End
+
+Public Sub btnlockermode_Click()
+
+  modGlobalSetting.SaveSettingToDB("InventorySetting/EnableLockerMode", cmblockermode.Text, cmbtarget.Text)
+  Balloon.Info(("Information saved"), btnlockermode)
+  Balloon.Delay = modBasic.$BalloonDelay
 
 End
 

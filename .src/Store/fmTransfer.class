@@ -38,7 +38,13 @@ Public Sub Form_Open()
   cmbcomppend.Text = "%"
   modStockSub.DisplayDefaultTransferMode(rbrand, rbgeneric)
   IniateCategoryPharmArray()
-  modSettings.ShowCheckBox(chklockstock, "StockTransfer/Locker")
+
+  If modBasic.$LockerMode = "Enable" Then
+    modSettings.ShowCheckBox(chklockstock, "StockTransfer/Locker")
+  Else
+    chklockstock.Value = False
+    chklockstock.Visible = False
+  Endif
   If modBasic.$AccessStockTransfer = "Disable" Then
     $exceptList = modGlobalSetting.GetDBTableList("InventorySaveAccess/StockTransfer:Pharmacy")
     If $exceptList And If $exceptList.Count Then

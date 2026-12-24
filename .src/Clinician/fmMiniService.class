@@ -727,11 +727,32 @@ End
 
 Public Sub GridView1_Click()
 
+  Dim res As Result
+  Dim xval As Float
+
   If GridView1.Column = 2 Then
     If Message.Question(("Are you sure?"), ("No"), ("Yes")) = 2 Then
       modDatabase.$myConn.Delete("tblpatbilling", "fldid=&1 and fldsave=&2", GridView1[GridView1.Row, 0].Text, False)
       FillLabtable()
     Endif
+
+  Else If GridView1.Column = 3 Then
+    If GridView1[GridView1.Row, 7].Text = "Other Items" Then
+      xval = InputValue(GridView1[GridView1.Row, 1].Text, ("Change Quantity"), GridView1[GridView1.Row, 3].Text)
+      If xval > 0 Then
+        res = modDatabase.$myConn.Edit("tblpatbilling", "fldid=&1 and fldsave=&2 and fldprint=&3 and fldstatus=&4", GridView1[GridView1.Row, 0].Text, False, False, "Punched")
+        If res.Available Then
+          res["flditemqty"] = xval
+          res["flddiscamt"] = res["flditemrate"] * xval * (res["flddiscper"] / 100)
+          res["fldtaxamt"] = res["flditemrate"] * xval * (1 - res["flddiscper"] / 100) * (res["fldtaxper"] / 100)
+          res["fldditemamt"] = res["flditemrate"] * xval * (1 - res["flddiscper"] / 100) * (1 + res["fldtaxper"] / 100)
+          res["xyz"] = False
+          res.Update
+          FillLabtable()
+        Endif
+      Endif
+    Endif
+
   Endif
 
 End

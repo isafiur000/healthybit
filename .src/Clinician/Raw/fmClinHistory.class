@@ -16,6 +16,8 @@ Private $curEncid As String
 Private $pastEncid As String
 Private $RepoColl As Collection
 
+Private $clinQAModels As New String[]
+
 Public Sub _new(patId As String, sType As String)
 
   $patId = patId
@@ -49,6 +51,7 @@ Public Sub Form_Open()
   Endif
   $hView.Background = Color.White
   $hView.Expand = True
+  $clinQAModels = modMLModels.GetAIModelsList("medical-QA")
 
   If $sType = "PatientID" Then
     WebContainer3.Visible = True
@@ -449,6 +452,52 @@ Public Procedure taskEvents2_Kill()
   xx = primesTask2.Value
   If xx Then
     $RepoColl.Add(xx, $pastEncid)
+  Endif
+
+End
+
+Public Sub btnsysprompt_Click()
+
+  Dim oldstr As String
+  Dim newstr As String
+
+  oldstr = modSettings.ShowSettingFromFIle("LLMPrompt/System")
+  newstr = GetTextArea("System Prompt for LLM", oldstr)
+  If Len(Trim(newstr)) Then
+    modSettings.SaveSettingsToFile("LLMPrompt/System", Trim(newstr))
+  Endif
+
+End
+
+Public Sub btnaskAI_Click()
+
+  Dim sPath As String
+  Dim xcmd As String
+  Dim xsystxt As String
+  Dim xval As String
+  Dim xout As String
+
+  xsystxt = modSettings.ShowSettingFromFIle("LLMPrompt/System")
+  If xsystxt And If cmbprompt.Text Then
+    If $clinQAModels.Count Then
+
+      If modPatReportAll.$patContextColl[txtnewencid.Text] Then
+        sPath = Temp() & ".json"
+        File.Save(sPath, JSON.Encode(modPatReportAll.$patContextColl[txtnewencid.Text]))
+      Endif
+
+      Inc Application.Busy
+      xout = Trim(modMLModels.GeAItModelValueArguments($clinQAModels[0], [xsystxt, cmbprompt.Text], [sPath]))
+      Dec Application.Busy
+      If xout Then
+        If modBasic.$WebViewApp = "webkit" Then
+          $hView.SetHtml(xout)
+        Else
+          $hView.Html = xout
+        Endif
+      Endif
+
+    Endif
   Endif
 
 End

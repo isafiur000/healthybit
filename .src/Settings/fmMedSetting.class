@@ -49,6 +49,7 @@ Public Sub Form_Open()
   cmbdosedirect.List = ["Enable", "Disable"]
   cmbmedpres.List = ["Pharmacy", "Cardex"]
 
+  cmbdatasource.List = ["Main", "Log"]
   cmbbodyformat.List = ["Tabular", "Paragraph"]
   cmbshowday.List = ["Date", "User", "Date+User", "None"]
   cmbdiagnoday.List = ["Date", "User", "Date+User", "None"]
@@ -630,6 +631,7 @@ End
 ''---------------------------------- medical report ---------------------------------------
 Private Sub ShowFormatReport()
 
+  cmbdatasource.Text = modSettings.ShowSettingFromFIle("ClinicalReport/DataSource")
   cmbbodyformat.Text = modSettings.ShowSettingFromFIle("ClinicalReport/BodyFormat")
   cmbshowday.Text = modSettings.ShowSettingFromFIle("ClinicalReport/ShowDay_Report")
   cmbdiagnoday.Text = modSettings.ShowSettingFromFIle("ClinicalReport/ShowDiagnosticDay_Report")
@@ -711,6 +713,15 @@ Public Sub btnbodyformat_Click()
   modSettings.SaveSettingsToFile("ClinicalReport/BodyFormat", cmbbodyformat.Text)
   modBasic.$MedRepoBody = cmbbodyformat.Text
   Balloon.Info(("Information saved"), btnbodyformat)
+  Balloon.Delay = modBasic.$BalloonDelay
+
+End
+
+Public Sub btndatasource_Click()
+
+  modSettings.SaveSettingsToFile("ClinicalReport/DataSource", cmbdatasource.Text)
+  modBasic.$MedReportSource = cmbdatasource.Text
+  Balloon.Info(("Information saved"), btndatasource)
   Balloon.Delay = modBasic.$BalloonDelay
 
 End
